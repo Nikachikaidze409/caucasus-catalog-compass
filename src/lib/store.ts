@@ -19,7 +19,7 @@ export const copy = {
 
 export function productTitle(product: Product, locale: Locale): string { return product.translations.find((translation) => translation.locale === locale)?.title ?? product.model; }
 export function productDescription(product: Product, locale: Locale): string { return product.translations.find((translation) => translation.locale === locale)?.description ?? ''; }
-export function formatPrice(price: number, locale: Locale): string { return `${new Intl.NumberFormat(locale === 'ka' ? 'ka-GE' : locale === 'ru' ? 'ru-RU' : 'en-US', { maximumFractionDigits: 0 }).format(price)} ₾`; }
+export function formatPrice(price: number, locale: Locale): string { const separator = locale === 'en' ? ',' : '\u00A0'; return `${Math.round(price).toString().replaceAll(/\B(?=(?:\d{3})+(?!\d))/gu, separator)} ₾`; }
 export function filterProducts(products: ReadonlyArray<Product>, search: Discovery, locale: Locale): Array<Product> {
   const query = search.q.trim().toLocaleLowerCase();
   const filtered = products.filter((product) => (search.category === '' || product.category === search.category) && product.price >= search.min && product.price <= search.max && (!search.offers || (product.previousPrice !== null && product.previousPrice > product.price)) && `${productTitle(product, locale)} ${product.brand} ${product.model} ${product.sku} ${productDescription(product, locale)}`.toLocaleLowerCase().includes(query));
