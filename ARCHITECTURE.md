@@ -1,0 +1,64 @@
+# Multilingual retail platform architecture
+
+## Delivery boundaries
+
+The first increment delivers the public discovery experience and a database-backed preview collection, not a production-ready store. Authentication is held pending the profile answer. The supplier workbook is absent. No API contract, checkout service, administrator identity or email configuration is invented.
+
+Use TanStack Start, React, TypeScript, Tailwind and Lovable Cloud. Shopify was skipped. No payment gateway or payment capture is included. Server work uses Start server functions and server routes rather than new Edge Functions.
+
+## Data boundaries
+
+1. **Supplier source layer (admin only):** suppliers, supplier_products, supplier_import_templates, supplier_import_jobs, supplier_import_rows, supplier_import_history and supplier_api_connections. Retain original values and embedded source hyperlinks; private import files live in a private bucket.
+2. **Master layer (admin only):** products, product_supplier_relations, field_ownership, price_rules and product_change_logs. One master product may link to multiple supplier records. Manual pricing and approved fields remain locked across imports.
+3. **Publication layer:** store_products, category records and localized content. Published rows contain only approved customer-safe information, never supplier associations, costs, source URLs or warehouse metadata. Public reads project explicit fields.
+
+Publication uses a transactional server-validated operation. Preview collection rows are tagged explicitly and cannot be submitted as real orders until approved for sale.
+
+## Schema blueprint
+
+| Area | Tables and principal relations |
+| --- | --- |
+| Identity | profiles (auth user FK), user_roles (separate protected auth user FK), companies and company_members (profile references) |
+| Catalog | brands; categories (self-referencing parent, slug, order); category_translations (category + locale unique); store_products (brand, category, unique slug/SKU, public selling/previous price, image, publication/demo state); product_translations (product + locale unique); product_images; attributes and values |
+| Sourcing | suppliers; supplier_products (supplier + external identifier unique); products; product_supplier_relations (master + supplier record unique); supplier_import_templates (mapping/version); supplier_import_jobs; supplier_import_rows (raw/normalized/current/proposed, decision, errors); supplier_import_history |
+| Governance | field_ownership (entity + field + locale unique, source, approval); price_rules (scope, priority, markup or fixed); product_change_logs; activity_logs |
+| Commerce | carts (owner); cart_items (cart + published product unique, positive quantity); orders (unique order number, owner, immutable customer/delivery snapshot, status); order_items (immutable SKU/title/unit-price/quantity snapshots) |
+| Content | banners; homepage_sections; website_pages; website_settings; translations; email_settings |
+
+Use UUIDs, timestamps, foreign-key indexes, appropriate uniqueness and immutable snapshots. Money is numeric with two decimal places in GEL. Add grants immediately after every table, then enable RLS and narrowly scoped policies. Only profiles and user_roles reference auth.users; other owner fields reference profiles or plain UUIDs.
+
+## Authorization
+
+- Anonymous visitors can read customer-safe published catalog/content only.
+- Customers can read/edit their profile and cart, and read their own orders. Company access requires membership, not a client-supplied company ID.
+- Admin roles never come from user metadata or registration. Every sensitive server function validates the role through the caller's authenticated database client before privileged work.
+- Private supplier/import/governance tables receive no anonymous grants or policies. Admin UI gating is not the security boundary.
+- Private image/import buckets use scoped Storage policies; published product media is separated from private source files.
+
+## Public routing and localization
+
+`/` serves the Georgian storefront. Localized content lives under `/ka/`, `/en/`, `/ru/` using a locale route layout and index leaf, plus products and detail routes. Search/filter state remains in validated URL search parameters; changing language preserves those values and the product slug. Shared shell lives around the root Outlet. Every leaf owns localized title, description and social metadata. Central typed terminology dictionaries handle interface copy; database translations handle editable business content.
+
+## Import pipeline
+
+Acquire → parse all sheets/hyperlinks → map supplier template → normalize → identify → compare → optional sourced AI enrichment → editable review → explicit approval → transactional commit → durable report.
+
+Identification priority: supplier external ID, supplier SKU, barcode, exact normalized brand/model. Similar names alone never merge. Uncertain matches require review. Missing spreadsheet rows flag review and never delete records. Only approved valid included rows commit; public prices and manually approved fields cannot be overwritten by supplier-owned data.
+
+Field decisions and before/after versions are retained for safe rollback. Commit checks that the comparison baseline is still current, rejecting stale previews. Idempotent job keys prevent duplicate commits. Larger jobs use durable chunk staging with a final atomic publication boundary rather than partially publishing processed chunks.
+
+The future API adapter outputs the same normalized supplier rows and enters the identical review/approval pipeline. It remains disabled until documented credentials, authentication, endpoints and response contracts are supplied. Secrets are platform-managed server secrets, never browser fields or frontend storage.
+
+## AI and external acquisition
+
+AI results are drafts with source/confidence and review markers. Never invent specifications. External acquisition validates HTTPS hosts against approved supplier domains, rejects private/link-local/loopback addresses, handles redirects manually with revalidation, and limits response size/time/content type. Image acquisition respects permitted use and records provenance. Imported images move into owned storage; no permanent supplier hotlinks.
+
+## Orders and notifications
+
+Authenticated durable carts are private. Order submission verifies published availability and approved database prices, validates customer/company/delivery inputs, snapshots items and totals, generates a unique order number, and clears the cart atomically. No payment step. Status transitions are New, Processing, Confirmed, Completed and Cancelled, with admin audit records.
+
+Feature-specific server functions send fixed order templates only after order creation, using event-derived idempotency keys. Sender/recipient configuration precedes delivery; notification failure must not falsely report that a valid order was never created. Marketing subscriptions are separate from order emails.
+
+## Verification gates
+
+Test exact privacy, pricing separation, ownership preservation, no-delete-on-missing, matching priority, duplicate prevention and approval rules. Import validation must include the actual seven-sheet Megatechnica workbook with hyperlink assertions. Exercise customer/admin flows with real authenticated sessions, confirm persisted results read back, deny cross-owner reads, and test desktop/mobile and all three locales before production claims.

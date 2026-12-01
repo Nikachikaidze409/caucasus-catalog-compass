@@ -1,0 +1,4 @@
+import { createFileRoute } from '@tanstack/react-router';
+import { localeSchema, copy } from '@/lib/store';
+export const Route = createFileRoute('/$locale/about')({ head: ({ params }) => { const text = copy[localeSchema.parse(params.locale)]; const title = `${text.about} | CET`; return { meta: [{ title }, { name: 'description', content: text.aboutText }, { property: 'og:title', content: title }, { property: 'og:description', content: text.aboutText }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' }] }; }, component: ContentPage });
+function ContentPage() { const text = copy[localeSchema.parse(Route.useParams().locale)]; return <div className="cet-container"><section className="cet-copy-page"><h1>{text.about}</h1><p>{text.aboutText}</p></section></div>; }

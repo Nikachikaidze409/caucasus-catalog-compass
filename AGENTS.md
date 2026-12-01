@@ -29,6 +29,14 @@ use the editor.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
 
+## Application architecture
+
+- Use TanStack Start server functions for app-internal work and server routes for external callbacks; the deployed runtime does not support new Supabase Edge Functions.
+- Separate supplier/master data from a customer-safe publication layer; public catalog queries must never join private supplier information.
+- Keep localized interface dictionaries separate from database-managed catalog translations; changing locale must preserve validated discovery context.
+- Build spreadsheet and future API acquisition into one staged comparison/review/approval pipeline; this avoids divergent safety rules between sources.
+- Seed preview collections in migrations and tag them explicitly; never make mock arrays the live catalog source or allow unapproved preview rows into real orders.
+
 ## Linting
 
 The `lint` script runs ESLint, then Oxlint with the strict rule set in

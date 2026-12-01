@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1796128456069,
+      "tag": "0000_cet_catalog_identity_foundation",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796128778290,
+      "tag": "0001_cet_company_profile_signup",
+      "breakpoints": true
+    }
+  ]
+}

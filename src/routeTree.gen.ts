@@ -10,33 +10,213 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as LocaleRouteImport } from './routes/$locale'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as LocaleIndexRouteImport } from './routes/$locale.index'
+import { Route as LocaleAboutRouteImport } from './routes/$locale.about'
+import { Route as LocaleAuthRouteImport } from './routes/$locale.auth'
+import { Route as LocaleBusinessRouteImport } from './routes/$locale.business'
+import { Route as LocaleContactRouteImport } from './routes/$locale.contact'
+import { Route as LocalePrivacyRouteImport } from './routes/$locale.privacy'
+import { Route as LocaleProductsRouteImport } from './routes/$locale.products'
+import { Route as LocaleTermsRouteImport } from './routes/$locale.terms'
+import { Route as LocaleProductsIndexRouteImport } from './routes/$locale.products.index'
+import { Route as LocaleProductsSlugRouteImport } from './routes/$locale.products.$slug'
+import { Route as AuthenticatedLocaleAccountRouteImport } from './routes/_authenticated/$locale.account'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LocaleRoute = LocaleRouteImport.update({
+  id: '/$locale',
+  path: '/$locale',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LocaleIndexRoute = LocaleIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => LocaleRoute,
+} as any)
+const LocaleAboutRoute = LocaleAboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => LocaleRoute,
+} as any)
+const LocaleAuthRoute = LocaleAuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => LocaleRoute,
+} as any)
+const LocaleBusinessRoute = LocaleBusinessRouteImport.update({
+  id: '/business',
+  path: '/business',
+  getParentRoute: () => LocaleRoute,
+} as any)
+const LocaleContactRoute = LocaleContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => LocaleRoute,
+} as any)
+const LocalePrivacyRoute = LocalePrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => LocaleRoute,
+} as any)
+const LocaleProductsRoute = LocaleProductsRouteImport.update({
+  id: '/products',
+  path: '/products',
+  getParentRoute: () => LocaleRoute,
+} as any)
+const LocaleTermsRoute = LocaleTermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => LocaleRoute,
+} as any)
+const LocaleProductsIndexRoute = LocaleProductsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => LocaleProductsRoute,
+} as any)
+const LocaleProductsSlugRoute = LocaleProductsSlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => LocaleProductsRoute,
+} as any)
+const AuthenticatedLocaleAccountRoute =
+  AuthenticatedLocaleAccountRouteImport.update({
+    id: '/$locale/account',
+    path: '/$locale/account',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/$locale': typeof LocaleRouteWithChildren
+  '/auth': typeof AuthRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/$locale/about': typeof LocaleAboutRoute
+  '/$locale/auth': typeof LocaleAuthRoute
+  '/$locale/business': typeof LocaleBusinessRoute
+  '/$locale/contact': typeof LocaleContactRoute
+  '/$locale/privacy': typeof LocalePrivacyRoute
+  '/$locale/products': typeof LocaleProductsRouteWithChildren
+  '/$locale/terms': typeof LocaleTermsRoute
+  '/$locale/': typeof LocaleIndexRoute
+  '/$locale/products/$slug': typeof LocaleProductsSlugRoute
+  '/$locale/account': typeof AuthenticatedLocaleAccountRoute
+  '/$locale/products/': typeof LocaleProductsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/$locale/about': typeof LocaleAboutRoute
+  '/$locale/auth': typeof LocaleAuthRoute
+  '/$locale/business': typeof LocaleBusinessRoute
+  '/$locale/contact': typeof LocaleContactRoute
+  '/$locale/privacy': typeof LocalePrivacyRoute
+  '/$locale/terms': typeof LocaleTermsRoute
+  '/$locale': typeof LocaleIndexRoute
+  '/$locale/products/$slug': typeof LocaleProductsSlugRoute
+  '/$locale/account': typeof AuthenticatedLocaleAccountRoute
+  '/$locale/products': typeof LocaleProductsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/$locale': typeof LocaleRouteWithChildren
+  '/auth': typeof AuthRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/$locale/about': typeof LocaleAboutRoute
+  '/$locale/auth': typeof LocaleAuthRoute
+  '/$locale/business': typeof LocaleBusinessRoute
+  '/$locale/contact': typeof LocaleContactRoute
+  '/$locale/privacy': typeof LocalePrivacyRoute
+  '/$locale/products': typeof LocaleProductsRouteWithChildren
+  '/$locale/terms': typeof LocaleTermsRoute
+  '/$locale/': typeof LocaleIndexRoute
+  '/$locale/products/$slug': typeof LocaleProductsSlugRoute
+  '/_authenticated/$locale/account': typeof AuthenticatedLocaleAccountRoute
+  '/$locale/products/': typeof LocaleProductsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/$locale'
+    | '/auth'
+    | '/reset-password'
+    | '/$locale/about'
+    | '/$locale/auth'
+    | '/$locale/business'
+    | '/$locale/contact'
+    | '/$locale/privacy'
+    | '/$locale/products'
+    | '/$locale/terms'
+    | '/$locale/'
+    | '/$locale/products/$slug'
+    | '/$locale/account'
+    | '/$locale/products/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/auth'
+    | '/reset-password'
+    | '/$locale/about'
+    | '/$locale/auth'
+    | '/$locale/business'
+    | '/$locale/contact'
+    | '/$locale/privacy'
+    | '/$locale/terms'
+    | '/$locale'
+    | '/$locale/products/$slug'
+    | '/$locale/account'
+    | '/$locale/products'
+  id:
+    | '__root__'
+    | '/'
+    | '/_authenticated'
+    | '/$locale'
+    | '/auth'
+    | '/reset-password'
+    | '/$locale/about'
+    | '/$locale/auth'
+    | '/$locale/business'
+    | '/$locale/contact'
+    | '/$locale/privacy'
+    | '/$locale/products'
+    | '/$locale/terms'
+    | '/$locale/'
+    | '/$locale/products/$slug'
+    | '/_authenticated/$locale/account'
+    | '/$locale/products/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  LocaleRoute: typeof LocaleRouteWithChildren
+  AuthRoute: typeof AuthRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +228,170 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/$locale': {
+      id: '/$locale'
+      path: '/$locale'
+      fullPath: '/$locale'
+      preLoaderRoute: typeof LocaleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$locale/': {
+      id: '/$locale/'
+      path: '/'
+      fullPath: '/$locale/'
+      preLoaderRoute: typeof LocaleIndexRouteImport
+      parentRoute: typeof LocaleRoute
+    }
+    '/$locale/about': {
+      id: '/$locale/about'
+      path: '/about'
+      fullPath: '/$locale/about'
+      preLoaderRoute: typeof LocaleAboutRouteImport
+      parentRoute: typeof LocaleRoute
+    }
+    '/$locale/auth': {
+      id: '/$locale/auth'
+      path: '/auth'
+      fullPath: '/$locale/auth'
+      preLoaderRoute: typeof LocaleAuthRouteImport
+      parentRoute: typeof LocaleRoute
+    }
+    '/$locale/business': {
+      id: '/$locale/business'
+      path: '/business'
+      fullPath: '/$locale/business'
+      preLoaderRoute: typeof LocaleBusinessRouteImport
+      parentRoute: typeof LocaleRoute
+    }
+    '/$locale/contact': {
+      id: '/$locale/contact'
+      path: '/contact'
+      fullPath: '/$locale/contact'
+      preLoaderRoute: typeof LocaleContactRouteImport
+      parentRoute: typeof LocaleRoute
+    }
+    '/$locale/privacy': {
+      id: '/$locale/privacy'
+      path: '/privacy'
+      fullPath: '/$locale/privacy'
+      preLoaderRoute: typeof LocalePrivacyRouteImport
+      parentRoute: typeof LocaleRoute
+    }
+    '/$locale/products': {
+      id: '/$locale/products'
+      path: '/products'
+      fullPath: '/$locale/products'
+      preLoaderRoute: typeof LocaleProductsRouteImport
+      parentRoute: typeof LocaleRoute
+    }
+    '/$locale/terms': {
+      id: '/$locale/terms'
+      path: '/terms'
+      fullPath: '/$locale/terms'
+      preLoaderRoute: typeof LocaleTermsRouteImport
+      parentRoute: typeof LocaleRoute
+    }
+    '/$locale/products/': {
+      id: '/$locale/products/'
+      path: '/'
+      fullPath: '/$locale/products/'
+      preLoaderRoute: typeof LocaleProductsIndexRouteImport
+      parentRoute: typeof LocaleProductsRoute
+    }
+    '/$locale/products/$slug': {
+      id: '/$locale/products/$slug'
+      path: '/$slug'
+      fullPath: '/$locale/products/$slug'
+      preLoaderRoute: typeof LocaleProductsSlugRouteImport
+      parentRoute: typeof LocaleProductsRoute
+    }
+    '/_authenticated/$locale/account': {
+      id: '/_authenticated/$locale/account'
+      path: '/$locale/account'
+      fullPath: '/$locale/account'
+      preLoaderRoute: typeof AuthenticatedLocaleAccountRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedLocaleAccountRoute: typeof AuthenticatedLocaleAccountRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedLocaleAccountRoute: AuthenticatedLocaleAccountRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
+interface LocaleProductsRouteChildren {
+  LocaleProductsSlugRoute: typeof LocaleProductsSlugRoute
+  LocaleProductsIndexRoute: typeof LocaleProductsIndexRoute
+}
+
+const LocaleProductsRouteChildren: LocaleProductsRouteChildren = {
+  LocaleProductsSlugRoute: LocaleProductsSlugRoute,
+  LocaleProductsIndexRoute: LocaleProductsIndexRoute,
+}
+
+const LocaleProductsRouteWithChildren = LocaleProductsRoute._addFileChildren(
+  LocaleProductsRouteChildren,
+)
+
+interface LocaleRouteChildren {
+  LocaleAboutRoute: typeof LocaleAboutRoute
+  LocaleAuthRoute: typeof LocaleAuthRoute
+  LocaleBusinessRoute: typeof LocaleBusinessRoute
+  LocaleContactRoute: typeof LocaleContactRoute
+  LocalePrivacyRoute: typeof LocalePrivacyRoute
+  LocaleProductsRoute: typeof LocaleProductsRouteWithChildren
+  LocaleTermsRoute: typeof LocaleTermsRoute
+  LocaleIndexRoute: typeof LocaleIndexRoute
+}
+
+const LocaleRouteChildren: LocaleRouteChildren = {
+  LocaleAboutRoute: LocaleAboutRoute,
+  LocaleAuthRoute: LocaleAuthRoute,
+  LocaleBusinessRoute: LocaleBusinessRoute,
+  LocaleContactRoute: LocaleContactRoute,
+  LocalePrivacyRoute: LocalePrivacyRoute,
+  LocaleProductsRoute: LocaleProductsRouteWithChildren,
+  LocaleTermsRoute: LocaleTermsRoute,
+  LocaleIndexRoute: LocaleIndexRoute,
+}
+
+const LocaleRouteWithChildren =
+  LocaleRoute._addFileChildren(LocaleRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  LocaleRoute: LocaleRouteWithChildren,
+  AuthRoute: AuthRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
