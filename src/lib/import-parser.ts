@@ -136,7 +136,7 @@ export function normalizeRow(row: Readonly<SheetRow>, mapping: Readonly<ColumnMa
   const linkFor: Partial<Record<ImportField, string>> = {};
   for (const [header, field] of Object.entries(mapping)) {
     if (field === 'ignore') { continue; }
-    if (values[field] === undefined || cellText(values[field]) === '') { values[field] = row.cells[header]; }
+    if (values[field] === undefined || cellText(values[field]) === '') { values[field] = row.cells[header] ?? ''; }
     const link = row.links[header];
     if (link !== undefined) { linkFor[field] = link; }
   }

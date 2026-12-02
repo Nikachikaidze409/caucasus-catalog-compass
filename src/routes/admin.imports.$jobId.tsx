@@ -5,7 +5,6 @@ import { z } from 'zod';
 import { supabase } from '@/integrations/supabase/client';
 import { PageHeader, Panel, buttonClass, errorText, ghostButtonClass, inputClass } from '@/components/admin/admin-shell';
 import { normalizedSchema } from '@/lib/import-parser';
-import type { NormalizedRow } from '@/lib/import-parser';
 
 export const Route = createFileRoute('/admin/imports/$jobId')({ component: Review });
 
@@ -15,6 +14,8 @@ const classTone = new Map<string, string>(Object.entries({ new: 'bg-emerald-50 b
 const existingSchema = z.object({ name: z.string(), stock: z.string(), category: z.string(), purchase_price: z.number().nullable(), promo_price: z.number().nullable() }).partial().nullable();
 const errorsSchema = z.array(z.string());
 const PAGE = 50;
+const proposedSchema = normalizedSchema.partial();
+type Proposed = z.output<typeof proposedSchema>;
 
 function money(value: number | null | undefined): string { return value === null || value === undefined ? '—' : value.toLocaleString('en', { maximumFractionDigits: 2 }); }
 function diff(before: number | null | undefined, after: number | null): string {
@@ -41,13 +42,13 @@ function Review(): React.ReactNode {
       if (search.trim() !== '') { query = query.ilike('match_key', `%${search.trim().toLowerCase().replaceAll(/[^\p{L}\p{N}]+/gu, '%')}%`); }
       const { data, error, count } = await query.order('sheet').order('row_number').range(page * PAGE, page * PAGE + PAGE - 1);
       if (error !== null) { throw new Error(error.message); }
-      return { count: count ?? 0, rows: data.map((row) => ({ id: row.id, sheet: row.sheet, row_number: row.row_number, classification: row.classification, decision: row.decision, proposed: normalizedSchema.partial().parse(row.proposed), existing: existingSchema.parse(row.existing), errors: errorsSchema.parse(row.errors) })) };
+      return { count: count ?? 0, rows: data.map((row) => ({ id: row.id, sheet: row.sheet, row_number: row.row_number, classification: row.classification, decision: row.decision, proposed: proposedSchema.parse(row.proposed), existing: existingSchema.parse(row.existing), errors: errorsSchema.parse(row.errors) })) };
     },
   });
   const refresh = async (): Promise<void> => { await client.invalidateQueries({ queryKey: ['admin'] }); };
   const setDecisions = useMutation({ mutationFn: async ({ ids, value }: Readonly<{ ids: ReadonlyArray<string>; value: string }>) => { const { error } = await supabase.from('supplier_import_rows').update({ decision: value }).in('id', [...ids]); if (error !== null) { throw new Error(error.message); } }, onSuccess: async () => { setSelected(new Set()); await refresh(); } });
   const approveFilter = useMutation({ mutationFn: async () => { let query = supabase.from('supplier_import_rows').update({ decision: 'approved' }).eq('job_id', jobId).eq('decision', 'pending').not('classification', 'in', '(invalid,duplicate)'); if (filter !== 'all') { query = query.eq('classification', filter); } const { error } = await query; if (error !== null) { throw new Error(error.message); } }, onSuccess: refresh });
-  const edit = useMutation({ mutationFn: async ({ id, proposed }: Readonly<{ id: string; proposed: Partial<NormalizedRow> }>) => { const { error } = await supabase.from('supplier_import_rows').update({ proposed }).eq('id', id); if (error !== null) { throw new Error(error.message); } }, onSuccess: refresh });
+  const edit = useMutation({ mutationFn: async ({ id, proposed }: Readonly<{ id: string; proposed: Proposed }>) => { const { error } = await supabase.from('supplier_import_rows').update({ proposed }).eq('id', id); if (error !== null) { throw new Error(error.message); } }, onSuccess: refresh });
   const commit = useMutation({ mutationFn: async () => { const { data, error } = await supabase.rpc('commit_supplier_import', { _job: jobId }); if (error !== null) { throw new Error(error.message); } return data; }, onSuccess: refresh });
   const reclassify = useMutation({ mutationFn: async () => { const { error } = await supabase.rpc('classify_import_job', { _job: jobId }); if (error !== null) { throw new Error(error.message); } }, onSuccess: refresh });
   const open = job.data?.status === 'review';

@@ -27,7 +27,7 @@ function Suppliers(): React.ReactNode {
     },
     onSuccess: async () => { setEditing(null); await client.invalidateQueries({ queryKey: ['admin'] }); },
   });
-  function edit(row: Readonly<Tables<'suppliers'>>): void { setEditing(row.id); setForm({ ...empty, ...supplierSchema.partial().parse({ ...row, import_method: 'file', default_currency: ['GEL', 'USD', 'EUR'].includes(row.default_currency) ? row.default_currency : 'GEL', email: row.email, website: row.website }) }); }
+  function edit(row: Readonly<Tables<'suppliers'>>): void { setEditing(row.id); setForm({ legal_name: row.legal_name, commercial_name: row.commercial_name, identification_number: row.identification_number, contact_person: row.contact_person, email: row.email, phone: row.phone, website: row.website, default_currency: row.default_currency === 'USD' || row.default_currency === 'EUR' ? row.default_currency : 'GEL', payment_terms: row.payment_terms, delivery_terms: row.delivery_terms, notes: row.notes, active: row.active, import_method: 'file' }); }
   return (
     <>
       <PageHeader title="Suppliers" description="Private supplier records. Never visible to customers." actions={<button type="button" className={buttonClass} onClick={() => { setEditing('new'); setForm(empty); }}>Add supplier</button>} />

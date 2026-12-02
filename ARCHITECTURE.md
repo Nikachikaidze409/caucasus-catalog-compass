@@ -62,3 +62,11 @@ Feature-specific server functions send fixed order templates only after order cr
 ## Verification gates
 
 Test exact privacy, pricing separation, ownership preservation, no-delete-on-missing, matching priority, duplicate prevention and approval rules. Import validation must include the actual seven-sheet Megatechnica workbook with hyperlink assertions. Exercise customer/admin flows with real authenticated sessions, confirm persisted results read back, deny cross-owner reads, and test desktop/mobile and all three locales before production claims.
+## Implemented in phase 3/4
+
+- Admin console at `/admin` (client-rendered). Access: `has_role(auth.uid(),'admin')`; every private table has an admin-only RLS policy, and pipeline functions call `require_admin()`.
+- First admin: `admin_invitations` (no client access); a trigger on email confirmation grants the role. No hardcoded credentials.
+- Tables: suppliers, supplier_products (supplier layer, unique supplier+match_key, `master_product_id` is the supplier↔master relation), products (master layer with selling prices, translations, image, preferred supplier), supplier_import_templates (versioned mappings), supplier_import_jobs (idempotency key = supplier + file SHA-256), supplier_import_rows (raw, hyperlinks, incoming, proposed, existing, classification, decision), supplier_import_history, field_ownership, activity_logs.
+- Parsing happens in the browser with SheetJS (`src/lib/import-parser.ts`); the database functions `classify_import_job`, `commit_supplier_import` (transactional, stale-preview check), `rollback_supplier_import` (skips records changed later) and `publish_master_product` do the rest.
+- Publishing copies only customer-safe fields into store_products/product_translations; only approved translations are public.
+- Product photos go to the private `product-images` bucket (public buckets are blocked on this project) and are served by long-lived signed links.

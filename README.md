@@ -1,6 +1,6 @@
 # Caucasus Catalog Compass
 
-Implement exactly the screenshot and nothing else
+CET multilingual electronics store with a private administration and supplier-import console at `/admin`. See ARCHITECTURE.md and roadmap.md. Environment variables: see `.env.example` (publishable values only; secrets are managed by Lovable Cloud).
 
 This project was built with [Lovable](https://lovable.dev).
 

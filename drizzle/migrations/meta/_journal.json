@@ -43,6 +43,20 @@
       "when": 1796225353510,
       "tag": "0005_product_image_admin_read",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796226474984,
+      "tag": "0006_fix_import_comparison",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796226537987,
+      "tag": "0007_fix_import_commit_stale_check",
+      "breakpoints": true
     }
   ]
 }
