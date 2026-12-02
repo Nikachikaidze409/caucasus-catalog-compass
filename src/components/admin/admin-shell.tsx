@@ -1,0 +1,64 @@
+import { Link, Outlet } from '@tanstack/react-router';
+import type { ReactNode } from 'react';
+import { BarChart3, Boxes, Building2, FileSpreadsheet, FolderTree, Globe2, History, Languages, ListChecks, Package, Receipt, Settings, Tag, Truck, Users } from 'lucide-react';
+
+interface NavItem { label: string; to: string; icon: ReactNode; planned?: boolean }
+const nav: ReadonlyArray<NavItem> = [
+  { label: 'Dashboard', to: '/admin', icon: <BarChart3 size={16} /> },
+  { label: 'Products', to: '/admin/products', icon: <Package size={16} /> },
+  { label: 'Categories', to: '/admin/categories', icon: <FolderTree size={16} /> },
+  { label: 'Brands', to: '/admin/brands', icon: <Tag size={16} /> },
+  { label: 'Suppliers', to: '/admin/suppliers', icon: <Truck size={16} /> },
+  { label: 'Product imports', to: '/admin/imports', icon: <FileSpreadsheet size={16} /> },
+  { label: 'Import history', to: '/admin/history', icon: <History size={16} /> },
+  { label: 'Pricing', to: '/admin/pricing', icon: <Receipt size={16} /> },
+  { label: 'Customers', to: '/admin/planned/customers', icon: <Users size={16} />, planned: true },
+  { label: 'Companies', to: '/admin/planned/companies', icon: <Building2 size={16} />, planned: true },
+  { label: 'Orders', to: '/admin/planned/orders', icon: <Boxes size={16} />, planned: true },
+  { label: 'Website', to: '/admin/planned/website', icon: <Globe2 size={16} />, planned: true },
+  { label: 'Translations', to: '/admin/products', icon: <Languages size={16} /> },
+  { label: 'Activity logs', to: '/admin/activity', icon: <ListChecks size={16} /> },
+  { label: 'Settings', to: '/admin/settings', icon: <Settings size={16} /> },
+];
+
+export function AdminShell(): ReactNode {
+  return (
+    <div className="grid min-h-screen grid-cols-1 bg-[#f4f5f7] text-[#111827] lg:grid-cols-[248px_minmax(0,1fr)]">
+      <aside className="bg-[#0f172a] px-4 py-6 text-slate-300 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto">
+        <Link to="/admin" className="mb-8 block px-2">
+          <span className="text-xl font-extrabold tracking-[0.2em] text-white">CET</span>
+          <span className="block text-[11px] uppercase tracking-[0.18em] text-slate-500">Operations console</span>
+        </Link>
+        <nav className="grid gap-0.5">
+          {nav.map((item) => (
+            <Link key={item.label} to={item.to} activeOptions={{ exact: item.to === '/admin' }} className="flex items-center gap-3 rounded-md px-2 py-2 text-[13px] font-medium hover:bg-white/5 hover:text-white data-[status=active]:bg-white/10 data-[status=active]:text-white">
+              {item.icon}<span className="min-w-0 flex-1 truncate">{item.label}</span>
+              {item.planned === true ? <span className="rounded bg-white/10 px-1.5 text-[10px] uppercase text-slate-400">Soon</span> : null}
+            </Link>
+          ))}
+        </nav>
+        <Link to="/" className="mt-8 block px-2 text-xs text-slate-500 hover:text-white">← View storefront</Link>
+      </aside>
+      <main className="min-w-0 px-4 py-6 sm:px-8"><Outlet /></main>
+    </div>
+  );
+}
+
+export function PageHeader({ title, description, actions }: Readonly<{ title: string; description?: string; actions?: ReactNode }>): ReactNode {
+  return (
+    <header className="mb-6 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4">
+      <div className="min-w-0"><h1 className="text-2xl font-bold tracking-tight">{title}</h1>{description === undefined ? null : <p className="mt-1 text-sm text-slate-500">{description}</p>}</div>
+      <div className="flex shrink-0 gap-2">{actions}</div>
+    </header>
+  );
+}
+
+export function Panel({ children, className }: Readonly<{ children: ReactNode; className?: string }>): ReactNode {
+  return <section className={`rounded-lg border border-slate-200 bg-white p-5 shadow-xs ${className ?? ''}`}>{children}</section>;
+}
+
+export const inputClass = 'h-9 w-full rounded-md border border-slate-300 bg-white px-3 text-sm outline-hidden focus:border-slate-900';
+export const buttonClass = 'inline-flex h-9 items-center justify-center gap-2 rounded-md bg-[#0f172a] px-4 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-50';
+export const ghostButtonClass = 'inline-flex h-9 items-center justify-center gap-2 rounded-md border border-slate-300 bg-white px-3 text-sm font-medium hover:bg-slate-50 disabled:opacity-50';
+
+export function errorText(error: Readonly<Error> | null): string { return error === null ? '' : error.message; }

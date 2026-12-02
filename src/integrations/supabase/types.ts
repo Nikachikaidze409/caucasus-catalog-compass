@@ -14,6 +14,56 @@ export type Database = {
   }
   public: {
     Tables: {
+      activity_logs: {
+        Row: {
+          action: string
+          actor: string | null
+          created_at: string
+          details: NonNullable<Json>
+          entity: string
+          entity_id: string | null
+          id: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor?: string | null
+          created_at?: string
+          details?: NonNullable<Json>
+          entity: string
+          entity_id?: string | null
+          id?: string
+        }
+        Update: {
+          action?: string
+          actor?: string | null
+          created_at?: string
+          details?: NonNullable<Json>
+          entity?: string
+          entity_id?: string | null
+          id?: string
+        }
+        Relationships: []
+      }
+      admin_invitations: {
+        Row: {
+          accepted_at: string | null
+          created_at: string
+          email: string
+        }
+        ComputedFields: never
+        Insert: {
+          accepted_at?: string | null
+          created_at?: string
+          email: string
+        }
+        Update: {
+          accepted_at?: string | null
+          created_at?: string
+          email?: string
+        }
+        Relationships: []
+      }
       brands: {
         Row: {
           id: string
@@ -69,6 +119,48 @@ export type Database = {
           },
         ]
       }
+      field_ownership: {
+        Row: {
+          field: string
+          id: string
+          locked: boolean
+          owner: string
+          product_id: string
+          source: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          field: string
+          id?: string
+          locked?: boolean
+          owner?: string
+          product_id: string
+          source?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          field?: string
+          id?: string
+          locked?: boolean
+          owner?: string
+          product_id?: string
+          source?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "field_ownership_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       product_translations: {
         Row: {
           approved: boolean
@@ -100,6 +192,92 @@ export type Database = {
             foreignKeyName: "product_translations_product_id_fkey"
             columns: ["product_id"]
             isOneToOne: false
+            referencedRelation: "store_products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      products: {
+        Row: {
+          additional_costs: number
+          brand: string
+          category_id: string | null
+          corporate_price: number | null
+          created_at: string
+          id: string
+          image_url: string
+          match_key: string
+          model: string
+          preferred_supplier_id: string | null
+          promo_price: number | null
+          retail_price: number | null
+          specs: string
+          status: string
+          store_product_id: string | null
+          title: string
+          translations: NonNullable<Json>
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          additional_costs?: number
+          brand: string
+          category_id?: string | null
+          corporate_price?: number | null
+          created_at?: string
+          id?: string
+          image_url?: string
+          match_key: string
+          model: string
+          preferred_supplier_id?: string | null
+          promo_price?: number | null
+          retail_price?: number | null
+          specs?: string
+          status?: string
+          store_product_id?: string | null
+          title: string
+          translations?: NonNullable<Json>
+          updated_at?: string
+        }
+        Update: {
+          additional_costs?: number
+          brand?: string
+          category_id?: string | null
+          corporate_price?: number | null
+          created_at?: string
+          id?: string
+          image_url?: string
+          match_key?: string
+          model?: string
+          preferred_supplier_id?: string | null
+          promo_price?: number | null
+          retail_price?: number | null
+          specs?: string
+          status?: string
+          store_product_id?: string | null
+          title?: string
+          translations?: NonNullable<Json>
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "products_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "products_preferred_supplier_id_fkey"
+            columns: ["preferred_supplier_id"]
+            isOneToOne: false
+            referencedRelation: "suppliers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "products_store_product_id_fkey"
+            columns: ["store_product_id"]
+            isOneToOne: true
             referencedRelation: "store_products"
             referencedColumns: ["id"]
           },
@@ -209,6 +387,402 @@ export type Database = {
           },
         ]
       }
+      supplier_import_history: {
+        Row: {
+          action: string
+          after: Json | null
+          before: Json | null
+          created_at: string
+          id: string
+          job_id: string
+          master_product_id: string | null
+          rolled_back_at: string | null
+          supplier_product_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          after?: Json | null
+          before?: Json | null
+          created_at?: string
+          id?: string
+          job_id: string
+          master_product_id?: string | null
+          rolled_back_at?: string | null
+          supplier_product_id?: string | null
+        }
+        Update: {
+          action?: string
+          after?: Json | null
+          before?: Json | null
+          created_at?: string
+          id?: string
+          job_id?: string
+          master_product_id?: string | null
+          rolled_back_at?: string | null
+          supplier_product_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "supplier_import_history_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "supplier_import_jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      supplier_import_jobs: {
+        Row: {
+          committed_at: string | null
+          committed_by: string | null
+          created_at: string
+          created_by: string | null
+          filename: string
+          id: string
+          idempotency_key: string
+          sheets_count: number
+          status: string
+          summary: NonNullable<Json>
+          supplier_id: string
+          template_id: string | null
+          total_rows: number
+        }
+        ComputedFields: never
+        Insert: {
+          committed_at?: string | null
+          committed_by?: string | null
+          created_at?: string
+          created_by?: string | null
+          filename: string
+          id?: string
+          idempotency_key: string
+          sheets_count?: number
+          status?: string
+          summary?: NonNullable<Json>
+          supplier_id: string
+          template_id?: string | null
+          total_rows?: number
+        }
+        Update: {
+          committed_at?: string | null
+          committed_by?: string | null
+          created_at?: string
+          created_by?: string | null
+          filename?: string
+          id?: string
+          idempotency_key?: string
+          sheets_count?: number
+          status?: string
+          summary?: NonNullable<Json>
+          supplier_id?: string
+          template_id?: string | null
+          total_rows?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "supplier_import_jobs_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "suppliers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_import_jobs_template_id_fkey"
+            columns: ["template_id"]
+            isOneToOne: false
+            referencedRelation: "supplier_import_templates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      supplier_import_rows: {
+        Row: {
+          baseline_updated_at: string | null
+          classification: string
+          created_at: string
+          decision: string
+          errors: NonNullable<Json>
+          existing: Json | null
+          hyperlinks: NonNullable<Json>
+          id: string
+          incoming: NonNullable<Json>
+          job_id: string
+          master_product_id: string | null
+          match_key: string
+          proposed: NonNullable<Json>
+          raw: NonNullable<Json>
+          row_number: number | null
+          sheet: string
+          supplier_product_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          baseline_updated_at?: string | null
+          classification?: string
+          created_at?: string
+          decision?: string
+          errors?: NonNullable<Json>
+          existing?: Json | null
+          hyperlinks?: NonNullable<Json>
+          id?: string
+          incoming?: NonNullable<Json>
+          job_id: string
+          master_product_id?: string | null
+          match_key?: string
+          proposed?: NonNullable<Json>
+          raw?: NonNullable<Json>
+          row_number?: number | null
+          sheet?: string
+          supplier_product_id?: string | null
+        }
+        Update: {
+          baseline_updated_at?: string | null
+          classification?: string
+          created_at?: string
+          decision?: string
+          errors?: NonNullable<Json>
+          existing?: Json | null
+          hyperlinks?: NonNullable<Json>
+          id?: string
+          incoming?: NonNullable<Json>
+          job_id?: string
+          master_product_id?: string | null
+          match_key?: string
+          proposed?: NonNullable<Json>
+          raw?: NonNullable<Json>
+          row_number?: number | null
+          sheet?: string
+          supplier_product_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "supplier_import_rows_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "supplier_import_jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_import_rows_master_product_id_fkey"
+            columns: ["master_product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_import_rows_supplier_product_id_fkey"
+            columns: ["supplier_product_id"]
+            isOneToOne: false
+            referencedRelation: "supplier_products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      supplier_import_templates: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          header_signature: string
+          id: string
+          mapping: NonNullable<Json>
+          supplier_id: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          header_signature?: string
+          id?: string
+          mapping: NonNullable<Json>
+          supplier_id: string
+          version: number
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          header_signature?: string
+          id?: string
+          mapping?: NonNullable<Json>
+          supplier_id?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "supplier_import_templates_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "suppliers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      supplier_products: {
+        Row: {
+          barcode: string
+          brand: string
+          category: string
+          created_at: string
+          currency: string
+          external_id: string
+          id: string
+          last_job_id: string | null
+          master_product_id: string | null
+          match_key: string
+          missing_since: string | null
+          model: string
+          name: string
+          promo_price: number | null
+          purchase_price: number | null
+          raw: NonNullable<Json>
+          sku: string
+          source_row: number | null
+          source_sheet: string
+          source_url: string
+          specs: string
+          stock: string
+          supplier_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          barcode?: string
+          brand?: string
+          category?: string
+          created_at?: string
+          currency?: string
+          external_id?: string
+          id?: string
+          last_job_id?: string | null
+          master_product_id?: string | null
+          match_key: string
+          missing_since?: string | null
+          model?: string
+          name?: string
+          promo_price?: number | null
+          purchase_price?: number | null
+          raw?: NonNullable<Json>
+          sku?: string
+          source_row?: number | null
+          source_sheet?: string
+          source_url?: string
+          specs?: string
+          stock?: string
+          supplier_id: string
+          updated_at?: string
+        }
+        Update: {
+          barcode?: string
+          brand?: string
+          category?: string
+          created_at?: string
+          currency?: string
+          external_id?: string
+          id?: string
+          last_job_id?: string | null
+          master_product_id?: string | null
+          match_key?: string
+          missing_since?: string | null
+          model?: string
+          name?: string
+          promo_price?: number | null
+          purchase_price?: number | null
+          raw?: NonNullable<Json>
+          sku?: string
+          source_row?: number | null
+          source_sheet?: string
+          source_url?: string
+          specs?: string
+          stock?: string
+          supplier_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "supplier_products_last_job_id_fkey"
+            columns: ["last_job_id"]
+            isOneToOne: false
+            referencedRelation: "supplier_import_jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_products_master_product_id_fkey"
+            columns: ["master_product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_products_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "suppliers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      suppliers: {
+        Row: {
+          active: boolean
+          commercial_name: string
+          contact_person: string
+          created_at: string
+          default_currency: string
+          delivery_terms: string
+          email: string
+          id: string
+          identification_number: string
+          import_method: string
+          last_import_at: string | null
+          legal_name: string
+          notes: string
+          payment_terms: string
+          phone: string
+          updated_at: string
+          website: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          commercial_name?: string
+          contact_person?: string
+          created_at?: string
+          default_currency?: string
+          delivery_terms?: string
+          email?: string
+          id?: string
+          identification_number?: string
+          import_method?: string
+          last_import_at?: string | null
+          legal_name: string
+          notes?: string
+          payment_terms?: string
+          phone?: string
+          updated_at?: string
+          website?: string
+        }
+        Update: {
+          active?: boolean
+          commercial_name?: string
+          contact_person?: string
+          created_at?: string
+          default_currency?: string
+          delivery_terms?: string
+          email?: string
+          id?: string
+          identification_number?: string
+          import_method?: string
+          last_import_at?: string | null
+          legal_name?: string
+          notes?: string
+          payment_terms?: string
+          phone?: string
+          updated_at?: string
+          website?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           id: string
@@ -252,12 +826,22 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_dashboard_stats: { Args: Record<PropertyKey, never>; Returns: Json }
+      classify_import_job: { Args: { _job: string }; Returns: Json }
+      commit_supplier_import: { Args: { _job: string }; Returns: Json }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
           _user_id: string
         }
         Returns: boolean
+      }
+      publish_master_product: { Args: { _product: string }; Returns: string }
+      require_admin: { Args: Record<PropertyKey, never>; Returns: undefined }
+      rollback_supplier_import: { Args: { _job: string }; Returns: Json }
+      unpublish_master_product: {
+        Args: { _product: string }
+        Returns: undefined
       }
     }
     Enums: {

@@ -15,6 +15,34 @@
       "when": 1796128778290,
       "tag": "0001_cet_company_profile_signup",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796225299566,
+      "tag": "0002_admin_supplier_import_foundation",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796225321257,
+      "tag": "0003_first_admin_invitation",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796225337784,
+      "tag": "0004_product_image_storage_policies",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796225353510,
+      "tag": "0005_product_image_admin_read",
+      "breakpoints": true
     }
   ]
 }

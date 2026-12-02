@@ -1,0 +1,1 @@
+CREATE POLICY product_images_admin_select ON storage.objects FOR SELECT TO authenticated USING (bucket_id = 'product-images' AND public.has_role(auth.uid(), 'admin'));

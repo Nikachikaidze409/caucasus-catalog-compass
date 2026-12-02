@@ -1,0 +1,55 @@
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { matchKey, normalizeRow, parsePrice, parseWorkbook, suggestMapping } from '@/lib/import-parser';
+import { computePricing, suggestRetailPrice } from '@/lib/pricing';
+
+const uploads = '/mnt/user-uploads/projects/a6d789e0-8f39-4bd4-b710-b608775aa1bc';
+const workbookName = existsSync(uploads) ? readdirSync(uploads).find((name) => name.endsWith('.xlsx')) : undefined;
+
+describe('pricing', () => {
+  it('distinguishes markup from gross margin', () => {
+    const result = computePricing({ purchasePrice: 100, promoPurchasePrice: null, exchangeRate: 1, additionalCosts: 0, retailPrice: 125 });
+    expect(result.markupPercent).toBe(25);
+    expect(result.marginPercent).toBe(20);
+    expect(result.grossProfit).toBe(25);
+  });
+  it('uses promotional purchase price, exchange rate and extra costs', () => {
+    expect(computePricing({ purchasePrice: 100, promoPurchasePrice: 80, exchangeRate: 2.7, additionalCosts: 10, retailPrice: null }).totalCost).toBe(226);
+  });
+  it('suggests a price for a target margin', () => { expect(suggestRetailPrice(80, 20)).toBe(100); });
+});
+
+describe('import normalization', () => {
+  it('keeps colour and capacity variants separate', () => { expect(matchKey('DIXI', 'WMDXF60W')).not.toBe(matchKey('DIXI', 'WMDXF60S')); });
+  it('matches the same model regardless of spacing and case', () => { expect(matchKey('Hisense', 'WF1I6022BWTU2/A')).toBe(matchKey('hisense', 'wf1i6022bwtu2 a')); });
+  it('parses localized prices', () => { expect(parsePrice('1 299,50 ₾')).toBe(1299.5); });
+  it('flags rows without a price as invalid', () => {
+    const result = normalizeRow({ row: 2, cells: { Brand: 'LG', Model: 'X1', Price: '' }, links: {} }, { Brand: 'brand', Model: 'model', Price: 'purchase_price' }, 'GEL');
+    expect(result.errors).toContain('Purchase price is missing or invalid');
+  });
+});
+
+describe.skipIf(workbookName === undefined)('Megatechnica workbook', () => {
+  const sheets = parseWorkbook(readFileSync(`${uploads}/${workbookName ?? ''}`));
+  it('reads all seven worksheets', () => { expect(sheets).toHaveLength(7); });
+  it('extracts embedded hyperlinks rather than visible text', () => {
+    const links = sheets.flatMap((sheet) => sheet.rows.flatMap((row) => Object.values(row.links)));
+    expect(links.length).toBeGreaterThan(700);
+    expect(links.every((link) => link.startsWith('http'))).toBe(true);
+  });
+  it('maps Georgian headers and normalizes the first product', () => {
+    const [first] = sheets;
+    expect(first).toBeDefined();
+    if (first === undefined) { return; }
+    const mapping = suggestMapping(first.headers);
+    expect(mapping['ფასი']).toBe('purchase_price');
+    expect(mapping['აქცია']).toBe('promo_price');
+    const [row] = first.rows;
+    if (row === undefined) { return; }
+    const normalized = normalizeRow(row, mapping, 'GEL');
+    expect(normalized.incoming.model).toBe('AD8051');
+    expect(normalized.incoming.purchase_price).toBe(230);
+    expect(normalized.incoming.promo_price).toBe(180);
+    expect(normalized.incoming.url).toContain('megatechnica.ge');
+  });
+});

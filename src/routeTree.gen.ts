@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as LocaleRouteImport } from './routes/$locale'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as LocaleIndexRouteImport } from './routes/$locale.index'
@@ -22,9 +23,22 @@ import { Route as LocaleContactRouteImport } from './routes/$locale.contact'
 import { Route as LocalePrivacyRouteImport } from './routes/$locale.privacy'
 import { Route as LocaleProductsRouteImport } from './routes/$locale.products'
 import { Route as LocaleTermsRouteImport } from './routes/$locale.terms'
+import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminActivityRouteImport } from './routes/admin.activity'
+import { Route as AdminBrandsRouteImport } from './routes/admin.brands'
+import { Route as AdminCategoriesRouteImport } from './routes/admin.categories'
+import { Route as AdminHistoryRouteImport } from './routes/admin.history'
+import { Route as AdminPricingRouteImport } from './routes/admin.pricing'
+import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
+import { Route as AdminSuppliersRouteImport } from './routes/admin.suppliers'
 import { Route as LocaleProductsIndexRouteImport } from './routes/$locale.products.index'
 import { Route as LocaleProductsSlugRouteImport } from './routes/$locale.products.$slug'
 import { Route as AuthenticatedLocaleAccountRouteImport } from './routes/_authenticated/$locale.account'
+import { Route as AdminImportsIndexRouteImport } from './routes/admin.imports.index'
+import { Route as AdminImportsJobIdRouteImport } from './routes/admin.imports.$jobId'
+import { Route as AdminPlannedSectionRouteImport } from './routes/admin.planned.$section'
+import { Route as AdminProductsIndexRouteImport } from './routes/admin.products.index'
+import { Route as AdminProductsProductIdRouteImport } from './routes/admin.products.$productId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -38,6 +52,11 @@ const LocaleRoute = LocaleRouteImport.update({
 } as any)
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -90,6 +109,46 @@ const LocaleTermsRoute = LocaleTermsRouteImport.update({
   path: '/terms',
   getParentRoute: () => LocaleRoute,
 } as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminActivityRoute = AdminActivityRouteImport.update({
+  id: '/activity',
+  path: '/activity',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminBrandsRoute = AdminBrandsRouteImport.update({
+  id: '/brands',
+  path: '/brands',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminCategoriesRoute = AdminCategoriesRouteImport.update({
+  id: '/categories',
+  path: '/categories',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminHistoryRoute = AdminHistoryRouteImport.update({
+  id: '/history',
+  path: '/history',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminPricingRoute = AdminPricingRouteImport.update({
+  id: '/pricing',
+  path: '/pricing',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminSettingsRoute = AdminSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminSuppliersRoute = AdminSuppliersRouteImport.update({
+  id: '/suppliers',
+  path: '/suppliers',
+  getParentRoute: () => AdminRoute,
+} as any)
 const LocaleProductsIndexRoute = LocaleProductsIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -106,10 +165,36 @@ const AuthenticatedLocaleAccountRoute =
     path: '/$locale/account',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AdminImportsIndexRoute = AdminImportsIndexRouteImport.update({
+  id: '/imports/',
+  path: '/imports/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminImportsJobIdRoute = AdminImportsJobIdRouteImport.update({
+  id: '/imports/$jobId',
+  path: '/imports/$jobId',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminPlannedSectionRoute = AdminPlannedSectionRouteImport.update({
+  id: '/planned/$section',
+  path: '/planned/$section',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminProductsIndexRoute = AdminProductsIndexRouteImport.update({
+  id: '/products/',
+  path: '/products/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminProductsProductIdRoute = AdminProductsProductIdRouteImport.update({
+  id: '/products/$productId',
+  path: '/products/$productId',
+  getParentRoute: () => AdminRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$locale': typeof LocaleRouteWithChildren
+  '/admin': typeof AdminRouteWithChildren
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
   '/$locale/about': typeof LocaleAboutRoute
@@ -119,10 +204,23 @@ export interface FileRoutesByFullPath {
   '/$locale/privacy': typeof LocalePrivacyRoute
   '/$locale/products': typeof LocaleProductsRouteWithChildren
   '/$locale/terms': typeof LocaleTermsRoute
+  '/admin/activity': typeof AdminActivityRoute
+  '/admin/brands': typeof AdminBrandsRoute
+  '/admin/categories': typeof AdminCategoriesRoute
+  '/admin/history': typeof AdminHistoryRoute
+  '/admin/pricing': typeof AdminPricingRoute
+  '/admin/settings': typeof AdminSettingsRoute
+  '/admin/suppliers': typeof AdminSuppliersRoute
   '/$locale/': typeof LocaleIndexRoute
+  '/admin/': typeof AdminIndexRoute
   '/$locale/products/$slug': typeof LocaleProductsSlugRoute
   '/$locale/account': typeof AuthenticatedLocaleAccountRoute
+  '/admin/imports/$jobId': typeof AdminImportsJobIdRoute
+  '/admin/planned/$section': typeof AdminPlannedSectionRoute
+  '/admin/products/$productId': typeof AdminProductsProductIdRoute
   '/$locale/products/': typeof LocaleProductsIndexRoute
+  '/admin/imports/': typeof AdminImportsIndexRoute
+  '/admin/products/': typeof AdminProductsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -134,16 +232,30 @@ export interface FileRoutesByTo {
   '/$locale/contact': typeof LocaleContactRoute
   '/$locale/privacy': typeof LocalePrivacyRoute
   '/$locale/terms': typeof LocaleTermsRoute
+  '/admin/activity': typeof AdminActivityRoute
+  '/admin/brands': typeof AdminBrandsRoute
+  '/admin/categories': typeof AdminCategoriesRoute
+  '/admin/history': typeof AdminHistoryRoute
+  '/admin/pricing': typeof AdminPricingRoute
+  '/admin/settings': typeof AdminSettingsRoute
+  '/admin/suppliers': typeof AdminSuppliersRoute
   '/$locale': typeof LocaleIndexRoute
+  '/admin': typeof AdminIndexRoute
   '/$locale/products/$slug': typeof LocaleProductsSlugRoute
   '/$locale/account': typeof AuthenticatedLocaleAccountRoute
+  '/admin/imports/$jobId': typeof AdminImportsJobIdRoute
+  '/admin/planned/$section': typeof AdminPlannedSectionRoute
+  '/admin/products/$productId': typeof AdminProductsProductIdRoute
   '/$locale/products': typeof LocaleProductsIndexRoute
+  '/admin/imports': typeof AdminImportsIndexRoute
+  '/admin/products': typeof AdminProductsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/$locale': typeof LocaleRouteWithChildren
+  '/admin': typeof AdminRouteWithChildren
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
   '/$locale/about': typeof LocaleAboutRoute
@@ -153,16 +265,30 @@ export interface FileRoutesById {
   '/$locale/privacy': typeof LocalePrivacyRoute
   '/$locale/products': typeof LocaleProductsRouteWithChildren
   '/$locale/terms': typeof LocaleTermsRoute
+  '/admin/activity': typeof AdminActivityRoute
+  '/admin/brands': typeof AdminBrandsRoute
+  '/admin/categories': typeof AdminCategoriesRoute
+  '/admin/history': typeof AdminHistoryRoute
+  '/admin/pricing': typeof AdminPricingRoute
+  '/admin/settings': typeof AdminSettingsRoute
+  '/admin/suppliers': typeof AdminSuppliersRoute
   '/$locale/': typeof LocaleIndexRoute
+  '/admin/': typeof AdminIndexRoute
   '/$locale/products/$slug': typeof LocaleProductsSlugRoute
   '/_authenticated/$locale/account': typeof AuthenticatedLocaleAccountRoute
+  '/admin/imports/$jobId': typeof AdminImportsJobIdRoute
+  '/admin/planned/$section': typeof AdminPlannedSectionRoute
+  '/admin/products/$productId': typeof AdminProductsProductIdRoute
   '/$locale/products/': typeof LocaleProductsIndexRoute
+  '/admin/imports/': typeof AdminImportsIndexRoute
+  '/admin/products/': typeof AdminProductsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/$locale'
+    | '/admin'
     | '/auth'
     | '/reset-password'
     | '/$locale/about'
@@ -172,10 +298,23 @@ export interface FileRouteTypes {
     | '/$locale/privacy'
     | '/$locale/products'
     | '/$locale/terms'
+    | '/admin/activity'
+    | '/admin/brands'
+    | '/admin/categories'
+    | '/admin/history'
+    | '/admin/pricing'
+    | '/admin/settings'
+    | '/admin/suppliers'
     | '/$locale/'
+    | '/admin/'
     | '/$locale/products/$slug'
     | '/$locale/account'
+    | '/admin/imports/$jobId'
+    | '/admin/planned/$section'
+    | '/admin/products/$productId'
     | '/$locale/products/'
+    | '/admin/imports/'
+    | '/admin/products/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -187,15 +326,29 @@ export interface FileRouteTypes {
     | '/$locale/contact'
     | '/$locale/privacy'
     | '/$locale/terms'
+    | '/admin/activity'
+    | '/admin/brands'
+    | '/admin/categories'
+    | '/admin/history'
+    | '/admin/pricing'
+    | '/admin/settings'
+    | '/admin/suppliers'
     | '/$locale'
+    | '/admin'
     | '/$locale/products/$slug'
     | '/$locale/account'
+    | '/admin/imports/$jobId'
+    | '/admin/planned/$section'
+    | '/admin/products/$productId'
     | '/$locale/products'
+    | '/admin/imports'
+    | '/admin/products'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
     | '/$locale'
+    | '/admin'
     | '/auth'
     | '/reset-password'
     | '/$locale/about'
@@ -205,16 +358,30 @@ export interface FileRouteTypes {
     | '/$locale/privacy'
     | '/$locale/products'
     | '/$locale/terms'
+    | '/admin/activity'
+    | '/admin/brands'
+    | '/admin/categories'
+    | '/admin/history'
+    | '/admin/pricing'
+    | '/admin/settings'
+    | '/admin/suppliers'
     | '/$locale/'
+    | '/admin/'
     | '/$locale/products/$slug'
     | '/_authenticated/$locale/account'
+    | '/admin/imports/$jobId'
+    | '/admin/planned/$section'
+    | '/admin/products/$productId'
     | '/$locale/products/'
+    | '/admin/imports/'
+    | '/admin/products/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   LocaleRoute: typeof LocaleRouteWithChildren
+  AdminRoute: typeof AdminRouteWithChildren
   AuthRoute: typeof AuthRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
 }
@@ -240,6 +407,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -312,6 +486,62 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LocaleTermsRouteImport
       parentRoute: typeof LocaleRoute
     }
+    '/admin/': {
+      id: '/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/activity': {
+      id: '/admin/activity'
+      path: '/activity'
+      fullPath: '/admin/activity'
+      preLoaderRoute: typeof AdminActivityRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/brands': {
+      id: '/admin/brands'
+      path: '/brands'
+      fullPath: '/admin/brands'
+      preLoaderRoute: typeof AdminBrandsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/categories': {
+      id: '/admin/categories'
+      path: '/categories'
+      fullPath: '/admin/categories'
+      preLoaderRoute: typeof AdminCategoriesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/history': {
+      id: '/admin/history'
+      path: '/history'
+      fullPath: '/admin/history'
+      preLoaderRoute: typeof AdminHistoryRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/pricing': {
+      id: '/admin/pricing'
+      path: '/pricing'
+      fullPath: '/admin/pricing'
+      preLoaderRoute: typeof AdminPricingRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/settings': {
+      id: '/admin/settings'
+      path: '/settings'
+      fullPath: '/admin/settings'
+      preLoaderRoute: typeof AdminSettingsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/suppliers': {
+      id: '/admin/suppliers'
+      path: '/suppliers'
+      fullPath: '/admin/suppliers'
+      preLoaderRoute: typeof AdminSuppliersRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/$locale/products/': {
       id: '/$locale/products/'
       path: '/'
@@ -332,6 +562,41 @@ declare module '@tanstack/react-router' {
       fullPath: '/$locale/account'
       preLoaderRoute: typeof AuthenticatedLocaleAccountRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/admin/imports/': {
+      id: '/admin/imports/'
+      path: '/imports'
+      fullPath: '/admin/imports/'
+      preLoaderRoute: typeof AdminImportsIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/imports/$jobId': {
+      id: '/admin/imports/$jobId'
+      path: '/imports/$jobId'
+      fullPath: '/admin/imports/$jobId'
+      preLoaderRoute: typeof AdminImportsJobIdRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/planned/$section': {
+      id: '/admin/planned/$section'
+      path: '/planned/$section'
+      fullPath: '/admin/planned/$section'
+      preLoaderRoute: typeof AdminPlannedSectionRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/products/': {
+      id: '/admin/products/'
+      path: '/products'
+      fullPath: '/admin/products/'
+      preLoaderRoute: typeof AdminProductsIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/products/$productId': {
+      id: '/admin/products/$productId'
+      path: '/products/$productId'
+      fullPath: '/admin/products/$productId'
+      preLoaderRoute: typeof AdminProductsProductIdRouteImport
+      parentRoute: typeof AdminRoute
     }
   }
 }
@@ -386,10 +651,45 @@ const LocaleRouteChildren: LocaleRouteChildren = {
 const LocaleRouteWithChildren =
   LocaleRoute._addFileChildren(LocaleRouteChildren)
 
+interface AdminRouteChildren {
+  AdminActivityRoute: typeof AdminActivityRoute
+  AdminBrandsRoute: typeof AdminBrandsRoute
+  AdminCategoriesRoute: typeof AdminCategoriesRoute
+  AdminHistoryRoute: typeof AdminHistoryRoute
+  AdminPricingRoute: typeof AdminPricingRoute
+  AdminSettingsRoute: typeof AdminSettingsRoute
+  AdminSuppliersRoute: typeof AdminSuppliersRoute
+  AdminIndexRoute: typeof AdminIndexRoute
+  AdminImportsJobIdRoute: typeof AdminImportsJobIdRoute
+  AdminPlannedSectionRoute: typeof AdminPlannedSectionRoute
+  AdminProductsProductIdRoute: typeof AdminProductsProductIdRoute
+  AdminImportsIndexRoute: typeof AdminImportsIndexRoute
+  AdminProductsIndexRoute: typeof AdminProductsIndexRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminActivityRoute: AdminActivityRoute,
+  AdminBrandsRoute: AdminBrandsRoute,
+  AdminCategoriesRoute: AdminCategoriesRoute,
+  AdminHistoryRoute: AdminHistoryRoute,
+  AdminPricingRoute: AdminPricingRoute,
+  AdminSettingsRoute: AdminSettingsRoute,
+  AdminSuppliersRoute: AdminSuppliersRoute,
+  AdminIndexRoute: AdminIndexRoute,
+  AdminImportsJobIdRoute: AdminImportsJobIdRoute,
+  AdminPlannedSectionRoute: AdminPlannedSectionRoute,
+  AdminProductsProductIdRoute: AdminProductsProductIdRoute,
+  AdminImportsIndexRoute: AdminImportsIndexRoute,
+  AdminProductsIndexRoute: AdminProductsIndexRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   LocaleRoute: LocaleRouteWithChildren,
+  AdminRoute: AdminRouteWithChildren,
   AuthRoute: AuthRoute,
   ResetPasswordRoute: ResetPasswordRoute,
 }
