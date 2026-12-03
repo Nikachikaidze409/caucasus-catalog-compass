@@ -278,6 +278,39 @@ export type Database = {
         }
         Relationships: []
       }
+      cart_items: {
+        Row: {
+          created_at: string
+          product_id: string
+          quantity: number
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          product_id: string
+          quantity: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          product_id?: string
+          quantity?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cart_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "store_products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       categories: {
         Row: {
           active: boolean
@@ -311,6 +344,127 @@ export type Database = {
           {
             foreignKeyName: "categories_parent_id_fkey"
             columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      customer_addresses: {
+        Row: {
+          address: string
+          city: string
+          contact_person: string
+          created_at: string
+          id: string
+          is_default: boolean
+          label: string
+          phone: string
+          region: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          address: string
+          city?: string
+          contact_person?: string
+          created_at?: string
+          id?: string
+          is_default?: boolean
+          label?: string
+          phone?: string
+          region?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          address?: string
+          city?: string
+          contact_person?: string
+          created_at?: string
+          id?: string
+          is_default?: boolean
+          label?: string
+          phone?: string
+          region?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      delivery_rules: {
+        Row: {
+          active: boolean
+          category_id: string | null
+          city: string
+          created_at: string
+          customer_type: string
+          fee: number
+          free_above: number | null
+          id: string
+          include_subcategories: boolean
+          max_height_cm: number | null
+          max_length_cm: number | null
+          max_order_value: number | null
+          max_weight_kg: number | null
+          max_width_cm: number | null
+          min_order_value: number | null
+          min_weight_kg: number | null
+          name: string
+          priority: number
+          region: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          category_id?: string | null
+          city?: string
+          created_at?: string
+          customer_type?: string
+          fee: number
+          free_above?: number | null
+          id?: string
+          include_subcategories?: boolean
+          max_height_cm?: number | null
+          max_length_cm?: number | null
+          max_order_value?: number | null
+          max_weight_kg?: number | null
+          max_width_cm?: number | null
+          min_order_value?: number | null
+          min_weight_kg?: number | null
+          name: string
+          priority?: number
+          region?: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          category_id?: string | null
+          city?: string
+          created_at?: string
+          customer_type?: string
+          fee?: number
+          free_above?: number | null
+          id?: string
+          include_subcategories?: boolean
+          max_height_cm?: number | null
+          max_length_cm?: number | null
+          max_order_value?: number | null
+          max_weight_kg?: number | null
+          max_width_cm?: number | null
+          min_order_value?: number | null
+          min_weight_kg?: number | null
+          name?: string
+          priority?: number
+          region?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "delivery_rules_category_id_fkey"
+            columns: ["category_id"]
             isOneToOne: false
             referencedRelation: "categories"
             referencedColumns: ["id"]
@@ -419,6 +573,328 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      order_comments: {
+        Row: {
+          author: string | null
+          comment: string
+          created_at: string
+          id: string
+          order_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          author?: string | null
+          comment: string
+          created_at?: string
+          id?: string
+          order_id: string
+        }
+        Update: {
+          author?: string | null
+          comment?: string
+          created_at?: string
+          id?: string
+          order_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_comments_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      order_events: {
+        Row: {
+          actor: string | null
+          comment: string
+          created_at: string
+          event_type: string
+          from_status: string | null
+          id: string
+          metadata: NonNullable<Json>
+          order_id: string
+          to_status: string | null
+          visible_to_customer: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          actor?: string | null
+          comment?: string
+          created_at?: string
+          event_type: string
+          from_status?: string | null
+          id?: string
+          metadata?: NonNullable<Json>
+          order_id: string
+          to_status?: string | null
+          visible_to_customer?: boolean
+        }
+        Update: {
+          actor?: string | null
+          comment?: string
+          created_at?: string
+          event_type?: string
+          from_status?: string | null
+          id?: string
+          metadata?: NonNullable<Json>
+          order_id?: string
+          to_status?: string | null
+          visible_to_customer?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_events_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      order_items: {
+        Row: {
+          base_price: number
+          discount_amount: number
+          expected_gross_profit: number | null
+          id: string
+          image_url: string
+          line_total: number
+          model: string
+          net_selling_price: number
+          order_id: string
+          product_id: string | null
+          product_name: string
+          purchase_cost: number | null
+          quantity: number
+          selling_price: number
+          sku: string
+          vat_amount: number
+          vat_rate: number
+        }
+        ComputedFields: never
+        Insert: {
+          base_price: number
+          discount_amount: number
+          expected_gross_profit?: number | null
+          id?: string
+          image_url?: string
+          line_total: number
+          model: string
+          net_selling_price: number
+          order_id: string
+          product_id?: string | null
+          product_name: string
+          purchase_cost?: number | null
+          quantity: number
+          selling_price: number
+          sku: string
+          vat_amount: number
+          vat_rate: number
+        }
+        Update: {
+          base_price?: number
+          discount_amount?: number
+          expected_gross_profit?: number | null
+          id?: string
+          image_url?: string
+          line_total?: number
+          model?: string
+          net_selling_price?: number
+          order_id?: string
+          product_id?: string | null
+          product_name?: string
+          purchase_cost?: number | null
+          quantity?: number
+          selling_price?: number
+          sku?: string
+          vat_amount?: number
+          vat_rate?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_items_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "order_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "store_products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      order_payments: {
+        Row: {
+          amount: number
+          created_at: string
+          id: string
+          method: string
+          note: string
+          order_id: string
+          recorded_by: string | null
+          reference: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          created_at?: string
+          id?: string
+          method?: string
+          note?: string
+          order_id: string
+          recorded_by?: string | null
+          reference?: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          id?: string
+          method?: string
+          note?: string
+          order_id?: string
+          recorded_by?: string | null
+          reference?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_payments_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      orders: {
+        Row: {
+          cancelled_at: string | null
+          completed_at: string | null
+          confirmed_at: string | null
+          created_at: string
+          currency: string
+          customer_comment: string
+          customer_snapshot: NonNullable<Json>
+          customer_type: string
+          delivery_fee: number | null
+          delivery_fee_confirmed: boolean
+          delivery_method: string
+          delivery_net: number | null
+          delivery_rule_id: string | null
+          delivery_snapshot: NonNullable<Json>
+          discount_total: number
+          expected_gross_profit: number | null
+          grand_total: number
+          id: string
+          idempotency_key: string
+          internal_purchase_cost: number | null
+          locale: string
+          net_total: number
+          order_number: string
+          paid_at: string | null
+          paid_total: number
+          payment_status: string
+          prices_include_vat: boolean
+          status: string
+          subtotal: number
+          subtotal_net: number
+          tax_exempt: boolean
+          updated_at: string
+          user_id: string
+          vat_rate: number
+          vat_total: number
+        }
+        ComputedFields: never
+        Insert: {
+          cancelled_at?: string | null
+          completed_at?: string | null
+          confirmed_at?: string | null
+          created_at?: string
+          currency?: string
+          customer_comment?: string
+          customer_snapshot: NonNullable<Json>
+          customer_type: string
+          delivery_fee?: number | null
+          delivery_fee_confirmed?: boolean
+          delivery_method: string
+          delivery_net?: number | null
+          delivery_rule_id?: string | null
+          delivery_snapshot: NonNullable<Json>
+          discount_total: number
+          expected_gross_profit?: number | null
+          grand_total: number
+          id?: string
+          idempotency_key: string
+          internal_purchase_cost?: number | null
+          locale: string
+          net_total: number
+          order_number: string
+          paid_at?: string | null
+          paid_total?: number
+          payment_status?: string
+          prices_include_vat: boolean
+          status?: string
+          subtotal: number
+          subtotal_net: number
+          tax_exempt?: boolean
+          updated_at?: string
+          user_id: string
+          vat_rate: number
+          vat_total: number
+        }
+        Update: {
+          cancelled_at?: string | null
+          completed_at?: string | null
+          confirmed_at?: string | null
+          created_at?: string
+          currency?: string
+          customer_comment?: string
+          customer_snapshot?: NonNullable<Json>
+          customer_type?: string
+          delivery_fee?: number | null
+          delivery_fee_confirmed?: boolean
+          delivery_method?: string
+          delivery_net?: number | null
+          delivery_rule_id?: string | null
+          delivery_snapshot?: NonNullable<Json>
+          discount_total?: number
+          expected_gross_profit?: number | null
+          grand_total?: number
+          id?: string
+          idempotency_key?: string
+          internal_purchase_cost?: number | null
+          locale?: string
+          net_total?: number
+          order_number?: string
+          paid_at?: string | null
+          paid_total?: number
+          payment_status?: string
+          prices_include_vat?: boolean
+          status?: string
+          subtotal?: number
+          subtotal_net?: number
+          tax_exempt?: boolean
+          updated_at?: string
+          user_id?: string
+          vat_rate?: number
+          vat_total?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "orders_delivery_rule_id_fkey"
+            columns: ["delivery_rule_id"]
+            isOneToOne: false
+            referencedRelation: "delivery_rules"
             referencedColumns: ["id"]
           },
         ]
@@ -661,8 +1137,10 @@ export type Database = {
           category_id: string | null
           corporate_price: number | null
           created_at: string
+          height_cm: number | null
           id: string
           image_url: string
+          length_cm: number | null
           match_key: string
           model: string
           preferred_supplier_id: string | null
@@ -674,6 +1152,8 @@ export type Database = {
           title: string
           translations: NonNullable<Json>
           updated_at: string
+          weight_kg: number | null
+          width_cm: number | null
         }
         ComputedFields: never
         Insert: {
@@ -682,8 +1162,10 @@ export type Database = {
           category_id?: string | null
           corporate_price?: number | null
           created_at?: string
+          height_cm?: number | null
           id?: string
           image_url?: string
+          length_cm?: number | null
           match_key: string
           model: string
           preferred_supplier_id?: string | null
@@ -695,6 +1177,8 @@ export type Database = {
           title: string
           translations?: NonNullable<Json>
           updated_at?: string
+          weight_kg?: number | null
+          width_cm?: number | null
         }
         Update: {
           additional_costs?: number
@@ -702,8 +1186,10 @@ export type Database = {
           category_id?: string | null
           corporate_price?: number | null
           created_at?: string
+          height_cm?: number | null
           id?: string
           image_url?: string
+          length_cm?: number | null
           match_key?: string
           model?: string
           preferred_supplier_id?: string | null
@@ -715,6 +1201,8 @@ export type Database = {
           title?: string
           translations?: NonNullable<Json>
           updated_at?: string
+          weight_kg?: number | null
+          width_cm?: number | null
         }
         Relationships: [
           {
@@ -742,38 +1230,53 @@ export type Database = {
       }
       profiles: {
         Row: {
+          account_status: string
           account_type: string
           address: string
+          commercial_conditions: string
           company_id: string
           company_name: string
+          corporate_approved: boolean
           created_at: string
           first_name: string
           id: string
+          internal_notes: string
           last_name: string
           phone: string
+          updated_at: string
         }
         ComputedFields: never
         Insert: {
+          account_status?: string
           account_type?: string
           address?: string
+          commercial_conditions?: string
           company_id?: string
           company_name?: string
+          corporate_approved?: boolean
           created_at?: string
           first_name?: string
           id: string
+          internal_notes?: string
           last_name?: string
           phone?: string
+          updated_at?: string
         }
         Update: {
+          account_status?: string
           account_type?: string
           address?: string
+          commercial_conditions?: string
           company_id?: string
           company_name?: string
+          corporate_approved?: boolean
           created_at?: string
           first_name?: string
           id?: string
+          internal_notes?: string
           last_name?: string
           phone?: string
+          updated_at?: string
         }
         Relationships: []
       }
@@ -1355,7 +1858,50 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_customers: {
+        Args: { _page: number; _q: string; _status: string; _type: string }
+        Returns: Json
+      }
       admin_dashboard_stats: { Args: Record<PropertyKey, never>; Returns: Json }
+      admin_order: { Args: { _order: string }; Returns: Json }
+      admin_orders: {
+        Args: {
+          _from?: string
+          _page?: number
+          _page_size?: number
+          _q?: string
+          _status?: string
+          _to?: string
+          _type?: string
+        }
+        Returns: Json
+      }
+      admin_record_payment: {
+        Args: {
+          _amount: number
+          _expected_updated_at: string
+          _method: string
+          _note: string
+          _order: string
+          _reference: string
+        }
+        Returns: Json
+      }
+      admin_update_customer: {
+        Args: { _customer: string; _data: Json; _expected_updated_at: string }
+        Returns: Json
+      }
+      admin_update_order: {
+        Args: {
+          _comment?: string
+          _delivery_fee?: number
+          _expected_updated_at: string
+          _order: string
+          _status: string
+          _tax_exempt?: boolean
+        }
+        Returns: Json
+      }
       ai_job_totals: { Args: { _job: string }; Returns: undefined }
       apply_ai_translation: {
         Args: {
@@ -1380,6 +1926,16 @@ export type Database = {
       begin_import_staging: {
         Args: { _job: string; _sheets: number; _token: string; _total: number }
         Returns: Json
+      }
+      calculate_delivery_fee: {
+        Args: {
+          _city: string
+          _items: Json
+          _method: string
+          _region: string
+          _subtotal: number
+        }
+        Returns: number
       }
       calculate_pricing_proposals: {
         Args: Record<PropertyKey, never>
@@ -1422,6 +1978,7 @@ export type Database = {
         }
         Returns: Json
       }
+      create_order: { Args: { _payload: Json }; Returns: Json }
       decide_enrichment_suggestion: {
         Args: { _approve: boolean; _suggestion: string }
         Returns: Json
@@ -1443,6 +2000,7 @@ export type Database = {
         Args: { _error: string; _item: string; _worker: string }
         Returns: Json
       }
+      gross_selling_price: { Args: { _amount: number }; Returns: number }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -1450,6 +2008,9 @@ export type Database = {
         }
         Returns: boolean
       }
+      merge_guest_cart: { Args: { _items: Json }; Returns: Json }
+      my_order: { Args: { _order: string }; Returns: Json }
+      my_orders: { Args: Record<PropertyKey, never>; Returns: Json }
       pause_ai_job: {
         Args: {
           _job: string
@@ -1471,6 +2032,16 @@ export type Database = {
           storage_path: string
           thumb_path: string
         }[]
+      }
+      quote_cart: {
+        Args: {
+          _city?: string
+          _delivery_method?: string
+          _items: Json
+          _locale: string
+          _region?: string
+        }
+        Returns: Json
       }
       record_ai_translation: {
         Args: {
@@ -1498,6 +2069,12 @@ export type Database = {
           _value: number
         }
         Returns: number
+      }
+      sales_dashboard: { Args: { _from: string; _to: string }; Returns: Json }
+      save_commerce_settings: { Args: { _settings: Json }; Returns: Json }
+      save_delivery_rule: {
+        Args: { _expected_updated_at?: string; _rule?: Json; _rule_id?: string }
+        Returns: Json
       }
       save_pricing_rule: {
         Args: {

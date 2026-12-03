@@ -24,7 +24,10 @@
 - [x] Isolated 10,000-product/30,000-translation catalog check as anon: correct counts/filtering/pagination; 13–196 ms for six tested searches.
 - [ ] Performance follow-up: production-like concurrent HTTP load and cold-start tests (10k isolated database test from the previous phase stands; not re-run this phase).
 - [ ] Phase 5: supplier API connector — waits for supplier API documentation.
-- [ ] Phase 6: carts and orders — explicitly on hold until user authorizes; customer/company admin and emails remain later work.
+- [ ] Phase 6: persistent guest/customer carts, VAT-inclusive checkout, transactional orders, customer/company administration, account orders, notifications and sales dashboard.
+  - VAT defaults to 18% included in selling prices; net = gross / 1.18 and VAT = gross × 18 / 118. Configurable rate, inclusive/exclusive pricing and exemptions; profit metrics use net amounts.
+  - Self-pickup is 0 ₾. Delivery rules support Georgia-wide city/region/category/weight/dimensions/order-value/customer-type conditions and free-delivery thresholds; unmatched delivery is “to be confirmed”, never assumed free.
+  - Administrator new-order recipient: mariam@caucasustrading.com. No real test notifications without authorization.
 - [ ] Phase 7: website content management (banners, pages, SEO) and full QA.
 
 - [ ] Verify GitHub remote synchronization — platform sync status and repository URL are not exposed to the agent. Latest changes are committed locally for platform sync.

@@ -176,6 +176,34 @@
       "when": 1796309345959,
       "tag": "0024_precise_edit_versions",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1796310758559,
+      "tag": "0025_commerce_cart_orders_and_vat",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1796310819036,
+      "tag": "0026_commerce_admin_delivery_and_net_pricing",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1796311211425,
+      "tag": "0027_commerce_retry_and_input_hardening",
+      "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1796311296323,
+      "tag": "0028_commerce_optional_argument_defaults",
+      "breakpoints": true
     }
   ]
 }

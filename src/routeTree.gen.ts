@@ -19,6 +19,8 @@ import { Route as LocaleIndexRouteImport } from './routes/$locale.index'
 import { Route as LocaleAboutRouteImport } from './routes/$locale.about'
 import { Route as LocaleAuthRouteImport } from './routes/$locale.auth'
 import { Route as LocaleBusinessRouteImport } from './routes/$locale.business'
+import { Route as LocaleCartRouteImport } from './routes/$locale.cart'
+import { Route as LocaleCheckoutRouteImport } from './routes/$locale.checkout'
 import { Route as LocaleContactRouteImport } from './routes/$locale.contact'
 import { Route as LocalePrivacyRouteImport } from './routes/$locale.privacy'
 import { Route as LocaleProductsRouteImport } from './routes/$locale.products'
@@ -27,6 +29,9 @@ import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminActivityRouteImport } from './routes/admin.activity'
 import { Route as AdminBrandsRouteImport } from './routes/admin.brands'
 import { Route as AdminCategoriesRouteImport } from './routes/admin.categories'
+import { Route as AdminCompaniesRouteImport } from './routes/admin.companies'
+import { Route as AdminCustomersRouteImport } from './routes/admin.customers'
+import { Route as AdminDeliveryRouteImport } from './routes/admin.delivery'
 import { Route as AdminEnrichmentRouteImport } from './routes/admin.enrichment'
 import { Route as AdminHistoryRouteImport } from './routes/admin.history'
 import { Route as AdminPricingRouteImport } from './routes/admin.pricing'
@@ -38,9 +43,12 @@ import { Route as LocaleProductsSlugRouteImport } from './routes/$locale.product
 import { Route as AuthenticatedLocaleAccountRouteImport } from './routes/_authenticated/$locale.account'
 import { Route as AdminImportsIndexRouteImport } from './routes/admin.imports.index'
 import { Route as AdminImportsJobIdRouteImport } from './routes/admin.imports.$jobId'
+import { Route as AdminOrdersIndexRouteImport } from './routes/admin.orders.index'
+import { Route as AdminOrdersOrderIdRouteImport } from './routes/admin.orders.$orderId'
 import { Route as AdminPlannedSectionRouteImport } from './routes/admin.planned.$section'
 import { Route as AdminProductsIndexRouteImport } from './routes/admin.products.index'
 import { Route as AdminProductsProductIdRouteImport } from './routes/admin.products.$productId'
+import { Route as AuthenticatedLocaleOrdersOrderIdRouteImport } from './routes/_authenticated/$locale.orders.$orderId'
 import { Route as ApiPublicImagesImageIdRouteImport } from './routes/api/public/images/$imageId'
 import { Route as ApiPublicImagesAcquireRouteImport } from './routes/api/public/images/acquire'
 import { Route as ApiPublicJobsProcessAiRouteImport } from './routes/api/public/jobs/process-ai'
@@ -94,6 +102,16 @@ const LocaleBusinessRoute = LocaleBusinessRouteImport.update({
   path: '/business',
   getParentRoute: () => LocaleRoute,
 } as any)
+const LocaleCartRoute = LocaleCartRouteImport.update({
+  id: '/cart',
+  path: '/cart',
+  getParentRoute: () => LocaleRoute,
+} as any)
+const LocaleCheckoutRoute = LocaleCheckoutRouteImport.update({
+  id: '/checkout',
+  path: '/checkout',
+  getParentRoute: () => LocaleRoute,
+} as any)
 const LocaleContactRoute = LocaleContactRouteImport.update({
   id: '/contact',
   path: '/contact',
@@ -132,6 +150,21 @@ const AdminBrandsRoute = AdminBrandsRouteImport.update({
 const AdminCategoriesRoute = AdminCategoriesRouteImport.update({
   id: '/categories',
   path: '/categories',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminCompaniesRoute = AdminCompaniesRouteImport.update({
+  id: '/companies',
+  path: '/companies',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminCustomersRoute = AdminCustomersRouteImport.update({
+  id: '/customers',
+  path: '/customers',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminDeliveryRoute = AdminDeliveryRouteImport.update({
+  id: '/delivery',
+  path: '/delivery',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminEnrichmentRoute = AdminEnrichmentRouteImport.update({
@@ -190,6 +223,16 @@ const AdminImportsJobIdRoute = AdminImportsJobIdRouteImport.update({
   path: '/imports/$jobId',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminOrdersIndexRoute = AdminOrdersIndexRouteImport.update({
+  id: '/orders/',
+  path: '/orders/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminOrdersOrderIdRoute = AdminOrdersOrderIdRouteImport.update({
+  id: '/orders/$orderId',
+  path: '/orders/$orderId',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminPlannedSectionRoute = AdminPlannedSectionRouteImport.update({
   id: '/planned/$section',
   path: '/planned/$section',
@@ -205,6 +248,12 @@ const AdminProductsProductIdRoute = AdminProductsProductIdRouteImport.update({
   path: '/products/$productId',
   getParentRoute: () => AdminRoute,
 } as any)
+const AuthenticatedLocaleOrdersOrderIdRoute =
+  AuthenticatedLocaleOrdersOrderIdRouteImport.update({
+    id: '/$locale/orders/$orderId',
+    path: '/$locale/orders/$orderId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const ApiPublicImagesImageIdRoute = ApiPublicImagesImageIdRouteImport.update({
   id: '/api/public/images/$imageId',
   path: '/api/public/images/$imageId',
@@ -230,6 +279,8 @@ export interface FileRoutesByFullPath {
   '/$locale/about': typeof LocaleAboutRoute
   '/$locale/auth': typeof LocaleAuthRoute
   '/$locale/business': typeof LocaleBusinessRoute
+  '/$locale/cart': typeof LocaleCartRoute
+  '/$locale/checkout': typeof LocaleCheckoutRoute
   '/$locale/contact': typeof LocaleContactRoute
   '/$locale/privacy': typeof LocalePrivacyRoute
   '/$locale/products': typeof LocaleProductsRouteWithChildren
@@ -237,6 +288,9 @@ export interface FileRoutesByFullPath {
   '/admin/activity': typeof AdminActivityRoute
   '/admin/brands': typeof AdminBrandsRoute
   '/admin/categories': typeof AdminCategoriesRoute
+  '/admin/companies': typeof AdminCompaniesRoute
+  '/admin/customers': typeof AdminCustomersRoute
+  '/admin/delivery': typeof AdminDeliveryRoute
   '/admin/enrichment': typeof AdminEnrichmentRoute
   '/admin/history': typeof AdminHistoryRoute
   '/admin/pricing': typeof AdminPricingRoute
@@ -248,11 +302,14 @@ export interface FileRoutesByFullPath {
   '/$locale/products/$slug': typeof LocaleProductsSlugRoute
   '/$locale/account': typeof AuthenticatedLocaleAccountRoute
   '/admin/imports/$jobId': typeof AdminImportsJobIdRoute
+  '/admin/orders/$orderId': typeof AdminOrdersOrderIdRoute
   '/admin/planned/$section': typeof AdminPlannedSectionRoute
   '/admin/products/$productId': typeof AdminProductsProductIdRoute
   '/$locale/products/': typeof LocaleProductsIndexRoute
   '/admin/imports/': typeof AdminImportsIndexRoute
+  '/admin/orders/': typeof AdminOrdersIndexRoute
   '/admin/products/': typeof AdminProductsIndexRoute
+  '/$locale/orders/$orderId': typeof AuthenticatedLocaleOrdersOrderIdRoute
   '/api/public/images/$imageId': typeof ApiPublicImagesImageIdRoute
   '/api/public/images/acquire': typeof ApiPublicImagesAcquireRoute
   '/api/public/jobs/process-ai': typeof ApiPublicJobsProcessAiRoute
@@ -264,12 +321,17 @@ export interface FileRoutesByTo {
   '/$locale/about': typeof LocaleAboutRoute
   '/$locale/auth': typeof LocaleAuthRoute
   '/$locale/business': typeof LocaleBusinessRoute
+  '/$locale/cart': typeof LocaleCartRoute
+  '/$locale/checkout': typeof LocaleCheckoutRoute
   '/$locale/contact': typeof LocaleContactRoute
   '/$locale/privacy': typeof LocalePrivacyRoute
   '/$locale/terms': typeof LocaleTermsRoute
   '/admin/activity': typeof AdminActivityRoute
   '/admin/brands': typeof AdminBrandsRoute
   '/admin/categories': typeof AdminCategoriesRoute
+  '/admin/companies': typeof AdminCompaniesRoute
+  '/admin/customers': typeof AdminCustomersRoute
+  '/admin/delivery': typeof AdminDeliveryRoute
   '/admin/enrichment': typeof AdminEnrichmentRoute
   '/admin/history': typeof AdminHistoryRoute
   '/admin/pricing': typeof AdminPricingRoute
@@ -281,11 +343,14 @@ export interface FileRoutesByTo {
   '/$locale/products/$slug': typeof LocaleProductsSlugRoute
   '/$locale/account': typeof AuthenticatedLocaleAccountRoute
   '/admin/imports/$jobId': typeof AdminImportsJobIdRoute
+  '/admin/orders/$orderId': typeof AdminOrdersOrderIdRoute
   '/admin/planned/$section': typeof AdminPlannedSectionRoute
   '/admin/products/$productId': typeof AdminProductsProductIdRoute
   '/$locale/products': typeof LocaleProductsIndexRoute
   '/admin/imports': typeof AdminImportsIndexRoute
+  '/admin/orders': typeof AdminOrdersIndexRoute
   '/admin/products': typeof AdminProductsIndexRoute
+  '/$locale/orders/$orderId': typeof AuthenticatedLocaleOrdersOrderIdRoute
   '/api/public/images/$imageId': typeof ApiPublicImagesImageIdRoute
   '/api/public/images/acquire': typeof ApiPublicImagesAcquireRoute
   '/api/public/jobs/process-ai': typeof ApiPublicJobsProcessAiRoute
@@ -301,6 +366,8 @@ export interface FileRoutesById {
   '/$locale/about': typeof LocaleAboutRoute
   '/$locale/auth': typeof LocaleAuthRoute
   '/$locale/business': typeof LocaleBusinessRoute
+  '/$locale/cart': typeof LocaleCartRoute
+  '/$locale/checkout': typeof LocaleCheckoutRoute
   '/$locale/contact': typeof LocaleContactRoute
   '/$locale/privacy': typeof LocalePrivacyRoute
   '/$locale/products': typeof LocaleProductsRouteWithChildren
@@ -308,6 +375,9 @@ export interface FileRoutesById {
   '/admin/activity': typeof AdminActivityRoute
   '/admin/brands': typeof AdminBrandsRoute
   '/admin/categories': typeof AdminCategoriesRoute
+  '/admin/companies': typeof AdminCompaniesRoute
+  '/admin/customers': typeof AdminCustomersRoute
+  '/admin/delivery': typeof AdminDeliveryRoute
   '/admin/enrichment': typeof AdminEnrichmentRoute
   '/admin/history': typeof AdminHistoryRoute
   '/admin/pricing': typeof AdminPricingRoute
@@ -319,11 +389,14 @@ export interface FileRoutesById {
   '/$locale/products/$slug': typeof LocaleProductsSlugRoute
   '/_authenticated/$locale/account': typeof AuthenticatedLocaleAccountRoute
   '/admin/imports/$jobId': typeof AdminImportsJobIdRoute
+  '/admin/orders/$orderId': typeof AdminOrdersOrderIdRoute
   '/admin/planned/$section': typeof AdminPlannedSectionRoute
   '/admin/products/$productId': typeof AdminProductsProductIdRoute
   '/$locale/products/': typeof LocaleProductsIndexRoute
   '/admin/imports/': typeof AdminImportsIndexRoute
+  '/admin/orders/': typeof AdminOrdersIndexRoute
   '/admin/products/': typeof AdminProductsIndexRoute
+  '/_authenticated/$locale/orders/$orderId': typeof AuthenticatedLocaleOrdersOrderIdRoute
   '/api/public/images/$imageId': typeof ApiPublicImagesImageIdRoute
   '/api/public/images/acquire': typeof ApiPublicImagesAcquireRoute
   '/api/public/jobs/process-ai': typeof ApiPublicJobsProcessAiRoute
@@ -339,6 +412,8 @@ export interface FileRouteTypes {
     | '/$locale/about'
     | '/$locale/auth'
     | '/$locale/business'
+    | '/$locale/cart'
+    | '/$locale/checkout'
     | '/$locale/contact'
     | '/$locale/privacy'
     | '/$locale/products'
@@ -346,6 +421,9 @@ export interface FileRouteTypes {
     | '/admin/activity'
     | '/admin/brands'
     | '/admin/categories'
+    | '/admin/companies'
+    | '/admin/customers'
+    | '/admin/delivery'
     | '/admin/enrichment'
     | '/admin/history'
     | '/admin/pricing'
@@ -357,11 +435,14 @@ export interface FileRouteTypes {
     | '/$locale/products/$slug'
     | '/$locale/account'
     | '/admin/imports/$jobId'
+    | '/admin/orders/$orderId'
     | '/admin/planned/$section'
     | '/admin/products/$productId'
     | '/$locale/products/'
     | '/admin/imports/'
+    | '/admin/orders/'
     | '/admin/products/'
+    | '/$locale/orders/$orderId'
     | '/api/public/images/$imageId'
     | '/api/public/images/acquire'
     | '/api/public/jobs/process-ai'
@@ -373,12 +454,17 @@ export interface FileRouteTypes {
     | '/$locale/about'
     | '/$locale/auth'
     | '/$locale/business'
+    | '/$locale/cart'
+    | '/$locale/checkout'
     | '/$locale/contact'
     | '/$locale/privacy'
     | '/$locale/terms'
     | '/admin/activity'
     | '/admin/brands'
     | '/admin/categories'
+    | '/admin/companies'
+    | '/admin/customers'
+    | '/admin/delivery'
     | '/admin/enrichment'
     | '/admin/history'
     | '/admin/pricing'
@@ -390,11 +476,14 @@ export interface FileRouteTypes {
     | '/$locale/products/$slug'
     | '/$locale/account'
     | '/admin/imports/$jobId'
+    | '/admin/orders/$orderId'
     | '/admin/planned/$section'
     | '/admin/products/$productId'
     | '/$locale/products'
     | '/admin/imports'
+    | '/admin/orders'
     | '/admin/products'
+    | '/$locale/orders/$orderId'
     | '/api/public/images/$imageId'
     | '/api/public/images/acquire'
     | '/api/public/jobs/process-ai'
@@ -409,6 +498,8 @@ export interface FileRouteTypes {
     | '/$locale/about'
     | '/$locale/auth'
     | '/$locale/business'
+    | '/$locale/cart'
+    | '/$locale/checkout'
     | '/$locale/contact'
     | '/$locale/privacy'
     | '/$locale/products'
@@ -416,6 +507,9 @@ export interface FileRouteTypes {
     | '/admin/activity'
     | '/admin/brands'
     | '/admin/categories'
+    | '/admin/companies'
+    | '/admin/customers'
+    | '/admin/delivery'
     | '/admin/enrichment'
     | '/admin/history'
     | '/admin/pricing'
@@ -427,11 +521,14 @@ export interface FileRouteTypes {
     | '/$locale/products/$slug'
     | '/_authenticated/$locale/account'
     | '/admin/imports/$jobId'
+    | '/admin/orders/$orderId'
     | '/admin/planned/$section'
     | '/admin/products/$productId'
     | '/$locale/products/'
     | '/admin/imports/'
+    | '/admin/orders/'
     | '/admin/products/'
+    | '/_authenticated/$locale/orders/$orderId'
     | '/api/public/images/$imageId'
     | '/api/public/images/acquire'
     | '/api/public/jobs/process-ai'
@@ -521,6 +618,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LocaleBusinessRouteImport
       parentRoute: typeof LocaleRoute
     }
+    '/$locale/cart': {
+      id: '/$locale/cart'
+      path: '/cart'
+      fullPath: '/$locale/cart'
+      preLoaderRoute: typeof LocaleCartRouteImport
+      parentRoute: typeof LocaleRoute
+    }
+    '/$locale/checkout': {
+      id: '/$locale/checkout'
+      path: '/checkout'
+      fullPath: '/$locale/checkout'
+      preLoaderRoute: typeof LocaleCheckoutRouteImport
+      parentRoute: typeof LocaleRoute
+    }
     '/$locale/contact': {
       id: '/$locale/contact'
       path: '/contact'
@@ -575,6 +686,27 @@ declare module '@tanstack/react-router' {
       path: '/categories'
       fullPath: '/admin/categories'
       preLoaderRoute: typeof AdminCategoriesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/companies': {
+      id: '/admin/companies'
+      path: '/companies'
+      fullPath: '/admin/companies'
+      preLoaderRoute: typeof AdminCompaniesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/customers': {
+      id: '/admin/customers'
+      path: '/customers'
+      fullPath: '/admin/customers'
+      preLoaderRoute: typeof AdminCustomersRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/delivery': {
+      id: '/admin/delivery'
+      path: '/delivery'
+      fullPath: '/admin/delivery'
+      preLoaderRoute: typeof AdminDeliveryRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/enrichment': {
@@ -654,6 +786,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminImportsJobIdRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/orders/': {
+      id: '/admin/orders/'
+      path: '/orders'
+      fullPath: '/admin/orders/'
+      preLoaderRoute: typeof AdminOrdersIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/orders/$orderId': {
+      id: '/admin/orders/$orderId'
+      path: '/orders/$orderId'
+      fullPath: '/admin/orders/$orderId'
+      preLoaderRoute: typeof AdminOrdersOrderIdRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/planned/$section': {
       id: '/admin/planned/$section'
       path: '/planned/$section'
@@ -674,6 +820,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/products/$productId'
       preLoaderRoute: typeof AdminProductsProductIdRouteImport
       parentRoute: typeof AdminRoute
+    }
+    '/_authenticated/$locale/orders/$orderId': {
+      id: '/_authenticated/$locale/orders/$orderId'
+      path: '/$locale/orders/$orderId'
+      fullPath: '/$locale/orders/$orderId'
+      preLoaderRoute: typeof AuthenticatedLocaleOrdersOrderIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/api/public/images/$imageId': {
       id: '/api/public/images/$imageId'
@@ -701,10 +854,12 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedLocaleAccountRoute: typeof AuthenticatedLocaleAccountRoute
+  AuthenticatedLocaleOrdersOrderIdRoute: typeof AuthenticatedLocaleOrdersOrderIdRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedLocaleAccountRoute: AuthenticatedLocaleAccountRoute,
+  AuthenticatedLocaleOrdersOrderIdRoute: AuthenticatedLocaleOrdersOrderIdRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
@@ -728,6 +883,8 @@ interface LocaleRouteChildren {
   LocaleAboutRoute: typeof LocaleAboutRoute
   LocaleAuthRoute: typeof LocaleAuthRoute
   LocaleBusinessRoute: typeof LocaleBusinessRoute
+  LocaleCartRoute: typeof LocaleCartRoute
+  LocaleCheckoutRoute: typeof LocaleCheckoutRoute
   LocaleContactRoute: typeof LocaleContactRoute
   LocalePrivacyRoute: typeof LocalePrivacyRoute
   LocaleProductsRoute: typeof LocaleProductsRouteWithChildren
@@ -739,6 +896,8 @@ const LocaleRouteChildren: LocaleRouteChildren = {
   LocaleAboutRoute: LocaleAboutRoute,
   LocaleAuthRoute: LocaleAuthRoute,
   LocaleBusinessRoute: LocaleBusinessRoute,
+  LocaleCartRoute: LocaleCartRoute,
+  LocaleCheckoutRoute: LocaleCheckoutRoute,
   LocaleContactRoute: LocaleContactRoute,
   LocalePrivacyRoute: LocalePrivacyRoute,
   LocaleProductsRoute: LocaleProductsRouteWithChildren,
@@ -753,6 +912,9 @@ interface AdminRouteChildren {
   AdminActivityRoute: typeof AdminActivityRoute
   AdminBrandsRoute: typeof AdminBrandsRoute
   AdminCategoriesRoute: typeof AdminCategoriesRoute
+  AdminCompaniesRoute: typeof AdminCompaniesRoute
+  AdminCustomersRoute: typeof AdminCustomersRoute
+  AdminDeliveryRoute: typeof AdminDeliveryRoute
   AdminEnrichmentRoute: typeof AdminEnrichmentRoute
   AdminHistoryRoute: typeof AdminHistoryRoute
   AdminPricingRoute: typeof AdminPricingRoute
@@ -761,9 +923,11 @@ interface AdminRouteChildren {
   AdminTranslationsRoute: typeof AdminTranslationsRoute
   AdminIndexRoute: typeof AdminIndexRoute
   AdminImportsJobIdRoute: typeof AdminImportsJobIdRoute
+  AdminOrdersOrderIdRoute: typeof AdminOrdersOrderIdRoute
   AdminPlannedSectionRoute: typeof AdminPlannedSectionRoute
   AdminProductsProductIdRoute: typeof AdminProductsProductIdRoute
   AdminImportsIndexRoute: typeof AdminImportsIndexRoute
+  AdminOrdersIndexRoute: typeof AdminOrdersIndexRoute
   AdminProductsIndexRoute: typeof AdminProductsIndexRoute
 }
 
@@ -771,6 +935,9 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminActivityRoute: AdminActivityRoute,
   AdminBrandsRoute: AdminBrandsRoute,
   AdminCategoriesRoute: AdminCategoriesRoute,
+  AdminCompaniesRoute: AdminCompaniesRoute,
+  AdminCustomersRoute: AdminCustomersRoute,
+  AdminDeliveryRoute: AdminDeliveryRoute,
   AdminEnrichmentRoute: AdminEnrichmentRoute,
   AdminHistoryRoute: AdminHistoryRoute,
   AdminPricingRoute: AdminPricingRoute,
@@ -779,9 +946,11 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminTranslationsRoute: AdminTranslationsRoute,
   AdminIndexRoute: AdminIndexRoute,
   AdminImportsJobIdRoute: AdminImportsJobIdRoute,
+  AdminOrdersOrderIdRoute: AdminOrdersOrderIdRoute,
   AdminPlannedSectionRoute: AdminPlannedSectionRoute,
   AdminProductsProductIdRoute: AdminProductsProductIdRoute,
   AdminImportsIndexRoute: AdminImportsIndexRoute,
+  AdminOrdersIndexRoute: AdminOrdersIndexRoute,
   AdminProductsIndexRoute: AdminProductsIndexRoute,
 }
 

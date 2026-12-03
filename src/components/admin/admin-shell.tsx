@@ -2,7 +2,7 @@ import { Link, Outlet } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 import { useAdminI18n } from '@/components/admin/admin-i18n';
 import type { AdminKey, AdminLocale } from '@/lib/admin-i18n';
-import { BarChart3, Boxes, Building2, FileSpreadsheet, FolderTree, Globe2, History, Languages, ListChecks, Package, Receipt, Settings, Sparkles, Tag, Truck, Users } from 'lucide-react';
+import { BarChart3, Boxes, Building2, FileSpreadsheet, FolderTree, Globe2, History, Languages, ListChecks, MapPinned, Package, Receipt, Settings, Sparkles, Tag, Truck, Users } from 'lucide-react';
 
 interface NavItem { label: AdminKey; to: string; icon: ReactNode; planned?: boolean }
 const nav: ReadonlyArray<NavItem> = [
@@ -14,9 +14,10 @@ const nav: ReadonlyArray<NavItem> = [
   { label: 'Product imports', to: '/admin/imports', icon: <FileSpreadsheet size={16} /> },
   { label: 'Import history', to: '/admin/history', icon: <History size={16} /> },
   { label: 'Pricing', to: '/admin/pricing', icon: <Receipt size={16} /> },
-  { label: 'Customers', to: '/admin/planned/customers', icon: <Users size={16} />, planned: true },
-  { label: 'Companies', to: '/admin/planned/companies', icon: <Building2 size={16} />, planned: true },
-  { label: 'Orders', to: '/admin/planned/orders', icon: <Boxes size={16} />, planned: true },
+  { label: 'Customers', to: '/admin/customers', icon: <Users size={16} /> },
+  { label: 'Companies', to: '/admin/companies', icon: <Building2 size={16} /> },
+  { label: 'Orders', to: '/admin/orders', icon: <Boxes size={16} /> },
+  { label: 'VAT and delivery', to: '/admin/delivery', icon: <MapPinned size={16} /> },
   { label: 'Website', to: '/admin/planned/website', icon: <Globe2 size={16} />, planned: true },
   { label: 'Translations', to: '/admin/translations', icon: <Languages size={16} /> },
   { label: 'AI enrichment', to: '/admin/enrichment', icon: <Sparkles size={16} /> },

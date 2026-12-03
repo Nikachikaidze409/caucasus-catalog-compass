@@ -8,15 +8,15 @@ const workbookName = existsSync(uploads) ? readdirSync(uploads).find((name) => n
 
 describe('pricing', () => {
   it('distinguishes markup from gross margin', () => {
-    const result = computePricing({ purchasePrice: 100, promoPurchasePrice: null, exchangeRate: 1, additionalCosts: 0, retailPrice: 125 });
-    expect(result.markupPercent).toBe(25);
-    expect(result.marginPercent).toBe(20);
+    const result = computePricing({ purchasePrice: 75, promoPurchasePrice: null, exchangeRate: 1, additionalCosts: 0, retailPrice: 118 });
+    expect(result.markupPercent).toBe(33.33);
+    expect(result.marginPercent).toBe(25);
     expect(result.grossProfit).toBe(25);
   });
   it('uses promotional purchase price, exchange rate and extra costs', () => {
     expect(computePricing({ purchasePrice: 100, promoPurchasePrice: 80, exchangeRate: 2.7, additionalCosts: 10, retailPrice: null }).totalCost).toBe(226);
   });
-  it('suggests a price for a target margin', () => { expect(suggestRetailPrice(80, 20)).toBe(100); });
+  it('suggests a price for a target margin', () => { expect(suggestRetailPrice(80, 20)).toBe(118); });
 });
 
 describe('import normalization', () => {
@@ -55,10 +55,10 @@ describe.skipIf(workbookName === undefined)('Megatechnica workbook', () => {
 });
 
 describe('pricing rules', () => {
-  it('fixed profit adds the amount to total cost', () => { expect(rulePrice(100, 'fixed_profit', 25, 'none')).toBe(125); });
-  it('markup multiplies total cost', () => { expect(rulePrice(100, 'markup', 30, 'none')).toBe(130); });
-  it('target gross margin divides by (1 − margin)', () => { expect(rulePrice(80, 'target_margin', 20, 'none')).toBe(100); });
-  it('whole rounding rounds up to the next lari', () => { expect(rulePrice(100, 'markup', 10.5, 'whole')).toBe(111); });
-  it('nine rounding ends prices in 9', () => { expect(rulePrice(100, 'markup', 30, 'nine')).toBe(139); expect(rulePrice(100, 'fixed_profit', 29, 'nine')).toBe(129); });
+  it('fixed profit adds the amount to total cost', () => { expect(rulePrice(100, 'fixed_profit', 25, 'none')).toBe(147.5); });
+  it('markup multiplies total cost', () => { expect(rulePrice(100, 'markup', 30, 'none')).toBe(153.4); });
+  it('target gross margin divides by (1 − margin)', () => { expect(rulePrice(80, 'target_margin', 20, 'none')).toBe(118); });
+  it('whole rounding rounds up to the next lari', () => { expect(rulePrice(100, 'markup', 10.5, 'whole')).toBe(131); });
+  it('nine rounding ends prices in 9', () => { expect(rulePrice(100, 'markup', 30, 'nine')).toBe(159); expect(rulePrice(100, 'fixed_profit', 29, 'nine')).toBe(159); });
   it('rejects a target margin of 100% or more', () => { expect(rulePrice(100, 'target_margin', 100, 'none')).toBeNull(); });
 });
