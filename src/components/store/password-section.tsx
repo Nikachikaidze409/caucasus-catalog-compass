@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { useState } from "react";
 import type { ReactElement } from "react";
 import { Button } from "@/components/ui/button";
@@ -41,8 +42,7 @@ const passwordCopy = {
 } satisfies Record<Locale, Record<string, string>>;
 
 function field(data: FormData, name: string): string {
-  const value = data.get(name);
-  return typeof value === "string" ? value : "";
+  return z.string().catch("").parse(data.get(name));
 }
 
 export function PasswordSection({ locale }: { locale: Locale }): ReactElement {
