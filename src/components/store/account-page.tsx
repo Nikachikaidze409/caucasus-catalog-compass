@@ -12,6 +12,7 @@ import { copy, formatPrice } from "@/lib/store";
 import type { Locale } from "@/lib/store";
 import { orderListSchema } from "@/lib/commerce";
 import { commerceCopy, orderStatusCopy } from "@/lib/commerce-copy";
+import { PasswordSection } from "@/components/store/password-section";
 
 const addressFormSchema = z.object({
   label: z.string().trim().max(100),
@@ -196,6 +197,7 @@ export function AccountPage({ locale }: { locale: Locale }): ReactElement {
           </Button>
         </form>
       </section>
+      <PasswordSection locale={locale} />
       <section className="cet-account-section">
         <div className="cet-section-heading">
           <h2>{commerce.myOrders}</h2>
