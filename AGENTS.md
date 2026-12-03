@@ -68,3 +68,8 @@ them unused.
 - Supplier-owned master fields are overwritten by imports only when `field_ownership` has no lock; manual admin edits create locks.
 
 - Storefront listing/search goes through the `search_catalog` SQL function and product pages load by slug; never load the full catalog into the browser (it must scale to tens of thousands of products).
+
+## Admin localization
+- Admin UI text goes through `useAdminI18n().t()` with keys from `src/lib/admin-i18n.ts` (English source text → Georgian); TypeScript rejects keys without a Georgian value, so every new admin module is bilingual from the start.
+- Admin language (ka default, en) is stored per administrator in `admin_preferences`, independent of the storefront `$locale`.
+- Database error messages and stored import warnings are translated at display time with `tx()`; add new server messages to the dictionary.
