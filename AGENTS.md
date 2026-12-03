@@ -66,3 +66,5 @@ them unused.
 - Import matching, commit, rollback and publish logic lives in SQL functions guarded by `require_admin()`; keep the UI thin so every path runs the same transactional checks.
 - Spreadsheet parsing stays in the browser (`src/lib/import-parser.ts`) to avoid server memory and time limits on large workbooks.
 - Supplier-owned master fields are overwritten by imports only when `field_ownership` has no lock; manual admin edits create locks.
+
+- Storefront listing/search goes through the `search_catalog` SQL function and product pages load by slug; never load the full catalog into the browser (it must scale to tens of thousands of products).

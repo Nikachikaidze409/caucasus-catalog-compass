@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { Link, useNavigate, useLocation } from '@tanstack/react-router';
-import { useSuspenseQuery } from '@tanstack/react-query';
+import { useQuery, useSuspenseQuery, keepPreviousData } from '@tanstack/react-query';
 import { ArrowRight, Search, UserRound, Menu, ChevronDown, Smartphone, Laptop, Headphones, Refrigerator, Coffee, Gamepad2, Tablet, Box, Tag, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { catalogQuery } from '@/lib/catalog.functions';
+import { catalogQuery, catalogSearchQuery } from '@/lib/catalog.functions';
 import { copy, localeSchema, discoverySchema, formatPrice, productTitle } from '@/lib/store';
 import type { Locale } from '@/lib/store';
 
@@ -27,8 +27,8 @@ export function StoreShell({ locale, children }: { locale: Locale; children: Rea
   const [query, setQuery] = useState(search.q);
   const [focused, setFocused] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const suggestions = query.trim().length > 0 ? data.products.filter((product) => `${productTitle(product, locale)} ${product.brand} ${product.model}`.toLocaleLowerCase().includes(query.toLocaleLowerCase())).slice(0, 4) : [];
-  function submitSearch(): void { setFocused(false); void navigate({ to: '/$locale/products', params: { locale }, search: { ...search, q: query } }); }
+  const suggestionResult = useQuery({ ...catalogSearchQuery(locale, discoverySchema.parse({ q: query.trim() }), 4), enabled: query.trim().length > 1, placeholderData: keepPreviousData }); const suggestions = query.trim().length > 1 ? suggestionResult.data?.items ?? [] : [];
+  function submitSearch(): void { setFocused(false); void navigate({ to: '/$locale/products', params: { locale }, search: { ...search, q: query, page: 1 } }); }
   function changeLanguage(value: string): void {
     const next = localeSchema.parse(value);
     const path = location.pathname;

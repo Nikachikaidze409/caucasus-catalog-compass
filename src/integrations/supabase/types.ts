@@ -335,6 +335,7 @@ export type Database = {
           price: number
           sku: string
           slug: string
+          specs: string
           status: string
         }
         ComputedFields: never
@@ -352,6 +353,7 @@ export type Database = {
           price: number
           sku: string
           slug: string
+          specs?: string
           status?: string
         }
         Update: {
@@ -368,6 +370,7 @@ export type Database = {
           price?: number
           sku?: string
           slug?: string
+          specs?: string
           status?: string
         }
         Relationships: [
@@ -839,6 +842,23 @@ export type Database = {
       publish_master_product: { Args: { _product: string }; Returns: string }
       require_admin: { Args: Record<PropertyKey, never>; Returns: undefined }
       rollback_supplier_import: { Args: { _job: string }; Returns: Json }
+      search_catalog: {
+        Args: {
+          _available: boolean
+          _brands: string[]
+          _category: string
+          _locale: string
+          _max: number
+          _min: number
+          _offers: boolean
+          _page: number
+          _page_size: number
+          _q: string
+          _sort: string
+          _spec: string
+        }
+        Returns: Json
+      }
       unpublish_master_product: {
         Args: { _product: string }
         Returns: undefined

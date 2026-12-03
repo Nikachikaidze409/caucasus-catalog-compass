@@ -4,8 +4,13 @@
 - [x] Phase 2 foundation: registration, sign-in, recovery, private profile, protected roles.
 - [x] Phase 3/4 core: /admin console (dashboard, suppliers, products, categories, brands, pricing, settings, activity), spreadsheet import (all sheets, embedded links, mapping templates), matching, review workspace, commit, history/CSV/rollback, field locks, publishing.
 - [ ] First administrator: invitation set for mariam@caucasustrading.com — waits for her to register and confirm her email.
-- [ ] Next: scalable server-side storefront search/pagination and product-by-slug loading (storefront still loads up to 100 products).
-- [ ] Next: multiple images per product with reordering/thumbnails; rule-based pricing (supplier/brand/category/range); side-by-side bulk translation editor; AI enrichment and supplier-link retrieval with SSRF protection.
+- [x] Scalable storefront: server-side search, brand/category+subcategory/price/availability/specification filters, sorting, pagination, product-by-slug, indexes.
+- [x] Verified: admin role is granted to mariam@caucasustrading.com only once her email is confirmed.
+- [ ] Next: multiple images per product (primary, reorder, replace, delete, thumbnails, public published copies).
+- [ ] Next: pricing rules (supplier/brand/category/subcategory/product/range; fixed, markup, margin; priorities, previews, bulk apply with explicit approval).
+- [ ] Next: translation workspace (ka/en/ru columns, missing filters, bulk AI translation, approvals).
+- [ ] Next: AI enrichment from supplier data and approved supplier links, sourced and approval-gated.
+- [ ] Full Megatechnica workbook test — waits for the workbook file to be uploaded.
 - [ ] Phase 5: supplier API connector — waits for supplier API documentation.
 - [ ] Phase 6: carts, orders, customer/company admin, emails — sender domain and recipient needed.
 - [ ] Phase 7: website content management (banners, pages, SEO) and full QA.

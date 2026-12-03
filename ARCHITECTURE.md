@@ -70,3 +70,8 @@ Test exact privacy, pricing separation, ownership preservation, no-delete-on-mis
 - Parsing happens in the browser with SheetJS (`src/lib/import-parser.ts`); the database functions `classify_import_job`, `commit_supplier_import` (transactional, stale-preview check), `rollback_supplier_import` (skips records changed later) and `publish_master_product` do the rest.
 - Publishing copies only customer-safe fields into store_products/product_translations; only approved translations are public.
 - Product photos go to the private `product-images` bucket (public buckets are blocked on this project) and are served by long-lived signed links.
+
+## Storefront catalog (phase 3/4 continuation)
+
+- Listing uses the `search_catalog` SQL function (security invoker, so RLS limits it to published rows) for search, filters, sorting, brand counts and pages of 24; product pages load one row by slug. Subcategories are included when a parent category is chosen.
+- `store_products.specs` holds customer-safe specifications copied on publish; trigram indexes back text search.
