@@ -25,7 +25,9 @@ function rememberAdminLocale(userId: string | null, next: AdminLocale): void {
   try {
     window.localStorage.setItem(storageKey, next);
     if (userId !== null) { window.localStorage.setItem(`${storageKey}:${userId}`, next); }
-  } catch { /* storage unavailable: the profile copy still applies */ }
+  } catch {
+    // Storage unavailable: the profile copy still applies.
+  }
 }
 
 export function readStoredAdminLocale(userId: string): AdminLocale | null {

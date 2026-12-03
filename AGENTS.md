@@ -73,3 +73,4 @@ them unused.
 - Admin UI text goes through `useAdminI18n().t()` with keys from `src/lib/admin-i18n.ts` (English source text → Georgian); TypeScript rejects keys without a Georgian value, so every new admin module is bilingual from the start.
 - Admin language (ka default, en) is stored per administrator in `admin_preferences`, independent of the storefront `$locale`.
 - Database error messages and stored import warnings are translated at display time with `tx()`; add new server messages to the dictionary.
+- Admin language: `admin_preferences` row is authoritative; localStorage (`cet-admin-locale[:userId]`) is only a fallback that is synced back, so a failed save never loses the choice.

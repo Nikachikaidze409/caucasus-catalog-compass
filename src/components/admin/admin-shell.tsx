@@ -38,21 +38,21 @@ function LanguageSwitcher(): ReactNode {
 export function AdminShell(): ReactNode {
   const { t } = useAdminI18n();
   return (
-    <div className="grid min-h-screen grid-cols-1 bg-[#f4f5f7] text-[#111827] lg:grid-cols-[248px_minmax(0,1fr)]">
-      <aside className="bg-[#0f172a] px-4 py-6 text-slate-300 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto">
-        <Link to="/admin" className="mb-8 block px-2">
+    <div className="grid min-h-screen grid-cols-1 content-start bg-[#f4f5f7] text-[#111827] lg:grid-cols-[248px_minmax(0,1fr)]">
+      <aside className="bg-[#0f172a] px-4 py-4 text-slate-300 lg:py-6 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto">
+        <Link to="/admin" className="mb-3 block px-2 lg:mb-8">
           <span className="text-xl font-extrabold tracking-[0.2em] text-white">CET</span>
           <span className="block text-[11px] uppercase tracking-[0.18em] text-slate-500">{t('Operations console')}</span>
         </Link>
-        <nav aria-label={t('Main navigation')} className="grid gap-0.5">
+        <nav aria-label={t('Main navigation')} className="-mx-4 flex gap-1 overflow-x-auto px-4 pb-1 lg:mx-0 lg:grid lg:gap-0.5 lg:overflow-visible lg:px-0 lg:pb-0">
           {nav.map((item) => (
-            <Link key={item.label} to={item.to} activeOptions={{ exact: item.to === '/admin' }} className="flex items-center gap-3 rounded-md px-2 py-2 text-[13px] font-medium hover:bg-white/5 hover:text-white data-[status=active]:bg-white/10 data-[status=active]:text-white">
-              {item.icon}<span className="min-w-0 flex-1 truncate">{t(item.label)}</span>
+            <Link key={item.label} to={item.to} activeOptions={{ exact: item.to === '/admin' }} className="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-md px-2 py-2 text-[13px] lg:shrink lg:gap-3 font-medium hover:bg-white/5 hover:text-white data-[status=active]:bg-white/10 data-[status=active]:text-white">
+              {item.icon}<span className="min-w-0 lg:flex-1 lg:truncate">{t(item.label)}</span>
               {item.planned === true ? <span className="rounded bg-white/10 px-1.5 text-[10px] uppercase text-slate-400">{t('Soon')}</span> : null}
             </Link>
           ))}
         </nav>
-        <Link to="/" className="mt-8 block px-2 text-xs text-slate-500 hover:text-white">{t('← View storefront')}</Link>
+        <Link to="/" className="mt-8 hidden px-2 text-xs lg:block text-slate-500 hover:text-white">{t('← View storefront')}</Link>
       </aside>
       <main className="min-w-0 px-4 py-6 sm:px-8"><div className="mb-4 flex justify-end"><LanguageSwitcher /></div><Outlet /></main>
     </div>

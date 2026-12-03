@@ -7,7 +7,7 @@
 - [x] Scalable storefront: server-side search, brand/category+subcategory/price/availability/specification filters, sorting, pagination, product-by-slug, indexes.
 - [x] Verified: admin role is granted to mariam@caucasustrading.com only once her email is confirmed.
 - [x] Admin panel in Georgian (default) and English with switcher; all pages translated.
-- [ ] Check that the chosen admin language is remembered after a page reload (last check showed Georgian after switching to English and reloading).
+- [x] Admin language remembered across reload, navigation and sign-in (profile + browser fallback); approved financial terminology applied; mobile admin navigation fixed.
 - [ ] Next: multiple images per product (primary, reorder, replace, delete, thumbnails, public published copies).
 - [ ] Next: pricing rules (supplier/brand/category/subcategory/product/range; fixed, markup, margin; priorities, previews, bulk apply with explicit approval).
 - [ ] Next: translation workspace (ka/en/ru columns, missing filters, bulk AI translation, approvals).
