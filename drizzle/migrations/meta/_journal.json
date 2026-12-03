@@ -162,6 +162,20 @@
       "when": 1796308948260,
       "tag": "0022_ai_usage_and_acquired_image_constraints",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1796309331649,
+      "tag": "0023_price_approval_cost_snapshot_check",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1796309345959,
+      "tag": "0024_precise_edit_versions",
+      "breakpoints": true
     }
   ]
 }

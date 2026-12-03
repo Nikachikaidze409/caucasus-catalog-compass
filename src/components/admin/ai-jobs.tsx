@@ -16,7 +16,7 @@ export function AiJobManager({ kind, selectedIds, locales, onStarted }: Readonly
   const createFn = useServerFn(createApprovedAiJob);
   const [estimate, setEstimate] = useState<AiEstimate | null>(null);
   useEffect(() => { setEstimate(null); }, [kind, selectedIds.join(','), locales.join(',')]);
-  const jobs = useQuery({ queryKey: ['admin', 'ai-jobs'], refetchInterval: 5_000, queryFn: async () => {
+  const jobs = useQuery({ queryKey: ['admin', 'ai-jobs'], refetchInterval: 5000, queryFn: async () => {
     const { data, error } = await supabase.from('ai_jobs').select('*,ai_job_items(status)').order('created_at', { ascending: false }).limit(12);
     if (error !== null) { throw new Error(error.message); }
     return data;
@@ -38,15 +38,14 @@ export function AiJobManager({ kind, selectedIds, locales, onStarted }: Readonly
     {failure === null ? null : <p role="alert" className="mt-2 text-sm text-destructive">{errorMessage(failure)}</p>}
     <ul className="mt-4 grid gap-2">
       {jobs.data?.map((job) => {
-        const counts = job.ai_job_items.reduce<Record<string, number>>((all, item) => ({ ...all, [item.status]: (all[item.status] ?? 0) + 1 }), {});
-        const completed = counts.completed ?? 0;
-        const failed = counts.failed ?? 0;
+        const completed = job.ai_job_items.filter((item) => item.status === 'completed').length;
+        const failed = job.ai_job_items.filter((item) => item.status === 'failed').length;
         return <li key={job.id} className="rounded-md border border-border p-3 text-sm">
           <div className="flex flex-wrap items-center justify-between gap-2"><div><span className="font-medium">{job.kind === 'translation' ? t('Translations') : t('AI enrichment')}</span> · {status(job.status)}<p className="text-xs text-muted-foreground">{job.id.slice(0, 8)} · {dateTime(job.created_at)} · {t('{done} completed · {failed} failed · {total} total', { done: num(completed), failed: num(failed), total: num(job.selected_count) })}</p></div><div className="flex flex-wrap gap-1">
             {['queued', 'running'].includes(job.status) ? <Button type="button" variant="outline" className={ghostButtonClass} onClick={() => { control.mutate({ id: job.id, action: 'pause' }); }}>{t('Pause')}</Button> : null}
             {job.status === 'paused' ? <Button type="button" variant="outline" className={ghostButtonClass} onClick={() => { control.mutate({ id: job.id, action: 'resume' }); }}>{t('Resume')}</Button> : null}
             {failed > 0 || ['paused', 'cancelled', 'completed_with_errors'].includes(job.status) ? <Button type="button" variant="outline" className={ghostButtonClass} onClick={() => { control.mutate({ id: job.id, action: 'retry' }); }}>{t('Retry unfinished')}</Button> : null}
-            {!['completed', 'cancelled'].includes(job.status) ? <Button type="button" variant="outline" className={ghostButtonClass} onClick={() => { if (window.confirm(t('Cancel remaining AI work? Completed items stay saved.'))) { control.mutate({ id: job.id, action: 'cancel' }); } }}>{t('Cancel job')}</Button> : null}
+            {['completed', 'cancelled'].includes(job.status) ? null : <Button type="button" variant="outline" className={ghostButtonClass} onClick={() => { if (window.confirm(t('Cancel remaining AI work? Completed items stay saved.'))) { control.mutate({ id: job.id, action: 'cancel' }); } }}>{t('Cancel job')}</Button>}
           </div></div>
           <div className="mt-2 h-1.5 overflow-hidden rounded bg-muted"><div className="h-full bg-primary" style={{ width: `${Math.min(100, (completed / job.selected_count) * 100)}%` }} /></div>
           <p className="mt-1 text-xs text-muted-foreground">{t('Usage: {input} + {output} tokens · {credits} credits (actual)', { input: num(job.actual_input_tokens), output: num(job.actual_output_tokens), credits: num(job.actual_credits, 4) })}</p>

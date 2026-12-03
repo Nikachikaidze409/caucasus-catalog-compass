@@ -64,7 +64,7 @@ export function hasImageSignature(bytes: Readonly<Uint8Array>, contentType: stri
   if (bytes.byteLength < 100) { return false; }
   if (type === 'image/jpeg') { return bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255; }
   if (type === 'image/png') { return bytes[0] === 137 && bytes[1] === 80 && bytes[2] === 78 && bytes[3] === 71 && bytes[4] === 13 && bytes[5] === 10 && bytes[6] === 26 && bytes[7] === 10; }
-  if (type === 'image/webp') { return String.fromCharCode(...bytes.slice(0, 4)) === 'RIFF' && String.fromCharCode(...bytes.slice(8, 12)) === 'WEBP'; }
+  if (type === 'image/webp') { return String.fromCodePoint(...bytes.slice(0, 4)) === 'RIFF' && String.fromCodePoint(...bytes.slice(8, 12)) === 'WEBP'; }
   return false;
 }
 

@@ -7,7 +7,7 @@ export function estimateAiUsage(inputCharacters: number, items: number, locales:
   const safeItems = Math.max(1, items);
   const calls = Math.max(1, safeItems * Math.max(1, locales));
   const inputTokens = Math.ceil(Math.max(0, inputCharacters) / 4) + calls * 900;
-  const outputTokens = calls * 1_200;
+  const outputTokens = calls * 1200;
   return { inputTokens, outputTokens, credits: inputTokens * AI_INPUT_CREDIT_PER_TOKEN + outputTokens * AI_OUTPUT_CREDIT_PER_TOKEN };
 }
 

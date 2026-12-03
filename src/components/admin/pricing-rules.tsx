@@ -50,16 +50,14 @@ export function PricingRules(): ReactNode {
     if (parsed.data.scope !== 'all' && parsed.data.scope_value.trim() === '') { throw new Error(t('Choose what the rule applies to')); }
     if (parsed.data.method === 'target_margin' && parsed.data.value >= 100) { throw new Error(t('Target margin must be below 100%')); }
     if (parsed.data.min_cost !== null && parsed.data.max_cost !== null && parsed.data.max_cost < parsed.data.min_cost) { throw new Error(t('The cost range is invalid')); }
-    if (editing === null) {
-      const { data: auth } = await supabase.auth.getUser();
-      const { error } = await supabase.from('pricing_rules').insert({ ...parsed.data, scope_value: parsed.data.scope === 'all' ? '' : parsed.data.scope_value, created_by: auth.user?.id ?? null });
-      if (error !== null) { throw new Error(error.message); }
-    } else {
-      const current = rules.data?.find((rule) => rule.id === editing.id);
-      if (current === undefined) { throw new Error(t('Pricing rule not found')); }
-      const { error } = await supabase.rpc('save_pricing_rule_v2', { _rule_id: editing.id, _expected_updated_at: editing.version, _rule: { ...parsed.data, scope_value: parsed.data.scope === 'all' ? '' : parsed.data.scope_value, active: current.active } });
-      if (error !== null) { throw new Error(error.message); }
-    }
+    const current = editing === null ? undefined : rules.data?.find((rule) => rule.id === editing.id);
+    if (editing !== null && current === undefined) { throw new Error(t('Pricing rule not found')); }
+    const rule = { ...parsed.data, scope_value: parsed.data.scope === 'all' ? '' : parsed.data.scope_value };
+    const { data: auth } = await supabase.auth.getUser();
+    const { error } = editing === null
+      ? await supabase.from('pricing_rules').insert({ ...rule, created_by: auth.user?.id ?? null })
+      : await supabase.rpc('save_pricing_rule_v2', { _rule_id: editing.id, _expected_updated_at: editing.version, _rule: { ...rule, active: current?.active ?? true } });
+    if (error !== null) { throw new Error(error.message); }
   }, onSuccess: async () => { setForm(emptyForm); setEditing(null); await refresh(); } });
   const toggleRule = useMutation({ mutationFn: async (rule: NonNullable<typeof rules.data>[number]) => {
     const { error } = await supabase.rpc('save_pricing_rule_v2', { _rule_id: rule.id, _expected_updated_at: rule.updated_at, _rule: { name: rule.name, scope: rule.scope, scope_value: rule.scope_value, min_cost: rule.min_cost, max_cost: rule.max_cost, method: rule.method, value: rule.value, rounding: rule.rounding, priority: rule.priority, active: !rule.active, include_subcategories: rule.include_subcategories } });

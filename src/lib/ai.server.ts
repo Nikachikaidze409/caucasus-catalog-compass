@@ -22,7 +22,7 @@ export async function aiJsonDetailed<T>(instructions: string, input: string, nam
     for await (const event of stream) {
       if (event.type === 'response.output_text.delta') { text += event.delta; }
       if (event.type === 'response.refusal.delta') { refusal += event.delta; }
-      if (event.type === 'response.completed' && event.response.usage != null) { usage = { inputTokens: event.response.usage.input_tokens, outputTokens: event.response.usage.output_tokens }; }
+      if (event.type === 'response.completed' && event.response.usage !== null && event.response.usage !== undefined) { usage = { inputTokens: event.response.usage.input_tokens, outputTokens: event.response.usage.output_tokens }; }
     }
   } catch (error) {
     if (error instanceof GatewayError) {

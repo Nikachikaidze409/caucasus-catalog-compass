@@ -6,15 +6,15 @@ import type { AiUsage } from './ai.server';
 import { verifyFact } from './enrichment-safety';
 
 const localeList = ['ka', 'en', 'ru'] as const;
-const factSchema = z.object({ name: z.string().max(300), value: z.string().max(500), quote: z.string().max(1_000), source_url: z.string().max(2_000) });
+const factSchema = z.object({ name: z.string().max(300), value: z.string().max(500), quote: z.string().max(1000), source_url: z.string().max(2000) });
 const seoText = z.object({ title: z.string().max(120), description: z.string().max(320) });
 const enrichmentOut = z.object({
   specs: z.array(factSchema).max(50),
-  descriptions: z.object({ ka: z.string().max(5_000), en: z.string().max(5_000), ru: z.string().max(5_000) }),
+  descriptions: z.object({ ka: z.string().max(5000), en: z.string().max(5000), ru: z.string().max(5000) }),
   seo: z.object({ ka: seoText, en: seoText, ru: seoText }),
   category: z.object({ category_id: z.string(), reason: z.string().max(500) }),
-  image_urls: z.array(z.string().max(2_000)).max(24),
-  notes: z.string().max(2_000),
+  image_urls: z.array(z.string().max(2000)).max(24),
+  notes: z.string().max(2000),
 });
 const enrichmentJson = {
   type: 'object', additionalProperties: false, required: ['specs', 'descriptions', 'seo', 'category', 'image_urls', 'notes'],
@@ -56,7 +56,7 @@ export async function generateEnrichment(supabase: SupabaseClient<Database>, pro
     while (current !== undefined && !seen.has(current.id)) {
       seen.add(current.id);
       const names = categoryNames.safeParse(current.names);
-      parts.unshift(names.success ? names.data.ka ?? names.data.en ?? current.id : current.id);
+      parts.unshift(names.success ? names.data['ka'] ?? names.data['en'] ?? current.id : current.id);
       current = current.parent_id === null ? undefined : byId.get(current.parent_id);
     }
     return parts.join(' > ');

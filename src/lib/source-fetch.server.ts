@@ -12,7 +12,7 @@ async function resolvesPublicly(hostname: string): Promise<boolean> {
     return (parsed.success ? parsed.data.Answer : undefined)?.filter((answer) => answer.type === type).map((answer) => answer.data) ?? [];
   }));
   const addresses = answers.flat();
-  return addresses.length > 0 && addresses.every(isPublicIp);
+  return addresses.length > 0 && addresses.every((address) => isPublicIp(address));
 }
 
 async function boundedBody(response: Response, maxBytes: number): Promise<Uint8Array> {
@@ -21,14 +21,15 @@ async function boundedBody(response: Response, maxBytes: number): Promise<Uint8A
   if (response.body === null) { return new Uint8Array(); }
   const reader = response.body.getReader();
   const chunks: Array<Uint8Array> = [];
-  let total = 0;
-  while (true) {
+  const readNext = async (seen: number): Promise<number> => {
     const next = await reader.read();
-    if (next.done) { break; }
-    total += next.value.byteLength;
-    if (total > maxBytes) { await reader.cancel(); throw new Error('The supplier response is too large'); }
+    if (next.done) { return seen; }
+    const size = seen + next.value.byteLength;
+    if (size > maxBytes) { await reader.cancel(); throw new Error('The supplier response is too large'); }
     chunks.push(next.value);
-  }
+    return readNext(size);
+  };
+  const total = await readNext(0);
   const bytes = new Uint8Array(total);
   let offset = 0;
   for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }

@@ -82,3 +82,5 @@ them unused.
 - Generate AI proposals only on admin actions through authenticated server functions; validate quoted specification values against the claimed source and retain sourced review records, so generated facts cannot silently replace approved data.
 - Generate AI contracts under `.lovable/ai-gateway` and include them through the type-only bridge; generated declarations remain unmodified and project lint rules remain unchanged.
 - Run synthetic catalog and import tests against a disposable local PostgreSQL instance, never seed performance products in the project database, so production catalog records remain untouched.
+- Admin writes that can race (product save, rule edit, import row correction, price approval) go through SQL functions that compare an expected version and raise on mismatch, so a stale browser can never overwrite another admin.
+- Bulk AI runs only as admin-approved `ai_jobs` processed one item per scheduled run under a lease; outbound supplier fetches go through `source-fetch.server.ts` (public DNS only, no redirects, size-capped).

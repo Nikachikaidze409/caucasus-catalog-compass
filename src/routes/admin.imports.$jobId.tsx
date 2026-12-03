@@ -71,14 +71,13 @@ function Review(): React.ReactNode {
   const reclassify = useMutation({ mutationFn: async () => { const { error } = await supabase.rpc('classify_import_job', { _job: jobId }); if (error !== null) { throw new Error(error.message); } }, onSuccess: refresh });
   const report = useMutation({ mutationFn: async () => {
     const issueRows: Array<ReviewRow> = [];
-    let start = 0;
-    while (true) {
+    const loadPage = async (start: number): Promise<void> => {
       const { data, error } = await supabase.from('supplier_import_rows').select('id,sheet,row_number,classification,decision,proposed,existing,errors,updated_at').eq('job_id', jobId).in('classification', ['invalid', 'duplicate', 'uncertain']).order('sheet').order('row_number').range(start, start + 999);
       if (error !== null) { throw new Error(error.message); }
       issueRows.push(...data.map((row): ReviewRow => ({ id: row.id, sheet: row.sheet, row_number: row.row_number, classification: row.classification, decision: row.decision, proposed: proposedSchema.parse(row.proposed), existing: existingSchema.parse(row.existing), errors: errorsSchema.parse(row.errors), updated_at: row.updated_at })));
-      if (data.length < 1000) { break; }
-      start += 1000;
-    }
+      if (data.length === 1000) { await loadPage(start + 1000); }
+    };
+    await loadPage(0);
     const reportHeaders: ReadonlyArray<AdminKey> = ['Worksheet', 'Row', 'Brand', 'Model', 'Validation error', 'Suggested correction'];
     const output: Array<Array<string | number | null>> = [reportHeaders.map((key) => t(key))];
     for (const row of issueRows) {
