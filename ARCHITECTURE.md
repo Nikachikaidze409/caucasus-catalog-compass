@@ -55,9 +55,13 @@ AI results are drafts with source/confidence and review markers. Never invent sp
 
 ## Orders and notifications
 
-Authenticated durable carts are private. Order submission verifies published availability and approved database prices, validates customer/company/delivery inputs, snapshots items and totals, generates a unique order number, and clears the cart atomically. No payment step. Status transitions are New, Processing, Confirmed, Completed and Cancelled, with admin audit records.
+Guest carts use browser storage and merge into private authenticated cart rows after sign-in. Order submission verifies published availability and approved database prices, validates customer/company/delivery inputs, snapshots items and totals, generates a unique order number, and clears the cart atomically. A per-customer idempotency key makes repeated submission return the original order. No online payment step exists; administrators record payments separately.
 
-Feature-specific server functions send fixed order templates only after order creation, using event-derived idempotency keys. Sender/recipient configuration precedes delivery; notification failure must not falsely report that a valid order was never created. Marketing subscriptions are separate from order emails.
+Selling prices are VAT-inclusive at 18% by default. Net = gross / 1.18 and VAT = gross × 18 / 118; cost, profit, markup and margin use net amounts. Orders preserve VAT, delivery, price, cost, customer and product snapshots. Administrators can configure inclusive/exclusive pricing and pre-confirmation VAT exemptions. Self-pickup is free; unmatched delivery remains to be confirmed. Prioritized delivery rules cover customer type, city, region, category lineage, weight, dimensions, order value and free-delivery thresholds.
+
+Statuses are New, Under review, Confirmed, Awaiting payment, Paid, Preparing, Ready for pickup, Shipped, Delivered, Completed and Cancelled. Customers see only their own customer-safe order detail; internal comments, costs and profit remain administrator-only. Concurrent admin updates compare the expected order version.
+
+Feature-specific server functions will send fixed multilingual order templates only after order creation, using event-derived idempotency keys. The administrator recipient is configured as mariam@caucasustrading.com. Delivery is blocked until the sender email domain is configured and verified; no messages or DNS changes have been made. Notification failure must not falsely report that a valid order was never created. Marketing subscriptions are separate from order emails.
 
 ## Verification gates
 

@@ -32,6 +32,9 @@ The uploaded seven-sheet Megatechnica workbook was parsed with the production br
 - Parser found 3 repeated keys including invalid rows; SQL duplicate classification excludes invalid rows, hence 1 actionable duplicate.
 - No actual workbook rows were imported into production.
 
+## Commerce rules
+`tests/isolated/commerce.sql` runs only against a disposable local PostgreSQL schema loaded without business records. It asserts guest cart merge, 18% VAT extraction, net profit, delivery fees, retail and approved corporate order snapshots, duplicate retry return, stale-price and unavailable-product rejection, historical-price preservation, stale administrator edit rejection, payments, dashboard metrics and cross-customer denial. The 2026-12-03 run passed all assertions. The connected project database contained zero orders after verification.
+
 ## Browser checks
 A temporary test administrator and temporary draft product verified two-image upload, primary selection, reordering and replacement, both preview images rendering after reload, a target-margin rule (cost 80 → proposed price 100), approval and updated price, real AI Georgian translation saved/read after reload, real supplier-file enrichment suggestions with sources, and suggestion approval removing it from pending review. Phone checks at 390×844 found no page overflow on pricing, translations or enrichment. Temporary database rows and storage files were removed afterwards.
 

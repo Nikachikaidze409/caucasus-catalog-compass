@@ -68,6 +68,7 @@ them unused.
 - Supplier-owned master fields are overwritten by imports only when `field_ownership` has no lock; manual admin edits create locks.
 
 - Storefront listing/search goes through the `search_catalog` SQL function and product pages load by slug; never load the full catalog into the browser (it must scale to tens of thousands of products).
+- Commerce pricing and order creation run in transactional SQL with server-owned prices, VAT/cost snapshots and idempotency; customer responses never include supplier costs or profit.
 
 ## Admin localization
 - Admin UI text goes through `useAdminI18n().t()` with keys from `src/lib/admin-i18n.ts` (English source text → Georgian); TypeScript rejects keys without a Georgian value, so every new admin module is bilingual from the start.

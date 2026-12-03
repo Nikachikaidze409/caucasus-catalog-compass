@@ -24,10 +24,13 @@
 - [x] Isolated 10,000-product/30,000-translation catalog check as anon: correct counts/filtering/pagination; 13–196 ms for six tested searches.
 - [ ] Performance follow-up: production-like concurrent HTTP load and cold-start tests (10k isolated database test from the previous phase stands; not re-run this phase).
 - [ ] Phase 5: supplier API connector — waits for supplier API documentation.
-- [ ] Phase 6: persistent guest/customer carts, VAT-inclusive checkout, transactional orders, customer/company administration, account orders, notifications and sales dashboard.
+- [x] Phase 6 core: persistent guest/customer carts with safe merge, VAT-inclusive checkout, idempotent transactional orders, customer/company administration, account order history/reorder/addresses, payments, exports and sales dashboard.
+  - Isolated PostgreSQL assertions passed for guest merge, retail/corporate orders, 18% VAT and net profit, delivery fees, duplicate retries, stale prices, unavailable products, stale admin edits, payments, dashboard metrics and cross-customer denial. Production orders: 0.
   - VAT defaults to 18% included in selling prices; net = gross / 1.18 and VAT = gross × 18 / 118. Configurable rate, inclusive/exclusive pricing and exemptions; profit metrics use net amounts.
   - Self-pickup is 0 ₾. Delivery rules support Georgia-wide city/region/category/weight/dimensions/order-value/customer-type conditions and free-delivery thresholds; unmatched delivery is “to be confirmed”, never assumed free.
   - Administrator new-order recipient: mariam@caucasustrading.com. No real test notifications without authorization.
+  - Browser-checked cart, account, orders and VAT/delivery in Georgian with a temporary test administrator; no production order or notification was created. Full browser order submission awaits a real approved sellable product.
+  - [ ] Order emails: fixed templates and delivery need the sender email domain configured and verified; recipient is configured, no messages have been sent and no DNS/mail records were changed.
 - [ ] Phase 7: website content management (banners, pages, SEO) and full QA.
 
 - [ ] Verify GitHub remote synchronization — platform sync status and repository URL are not exposed to the agent. Latest changes are committed locally for platform sync.
