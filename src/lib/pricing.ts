@@ -19,3 +19,15 @@ export function suggestRetailPrice(totalCost: number, targetMarginPercent: numbe
   if (targetMarginPercent >= 100 || targetMarginPercent < 0 || totalCost <= 0) { return null; }
   return Math.ceil(totalCost / (1 - targetMarginPercent / 100));
 }
+
+export type RuleMethod = 'fixed_profit' | 'markup' | 'target_margin';
+export type RuleRounding = 'none' | 'whole' | 'nine';
+
+// Mirrors the database function rule_price, which is authoritative for bulk calculation.
+export function rulePrice(totalCost: number, method: RuleMethod, value: number, rounding: RuleRounding): number | null {
+  if (totalCost <= 0 || value < 0 || (method === 'target_margin' && value >= 100)) { return null; }
+  const raw = method === 'fixed_profit' ? totalCost + value : method === 'markup' ? totalCost * (1 + value / 100) : totalCost / (1 - value / 100);
+  if (rounding === 'none') { return round(raw); }
+  if (rounding === 'whole') { return Math.ceil(raw - 1e-9); }
+  return Math.ceil((raw + 1) / 10 - 1e-9) * 10 - 1;
+}

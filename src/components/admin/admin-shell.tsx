@@ -18,8 +18,8 @@ const nav: ReadonlyArray<NavItem> = [
   { label: 'Companies', to: '/admin/planned/companies', icon: <Building2 size={16} />, planned: true },
   { label: 'Orders', to: '/admin/planned/orders', icon: <Boxes size={16} />, planned: true },
   { label: 'Website', to: '/admin/planned/website', icon: <Globe2 size={16} />, planned: true },
-  { label: 'Translations', to: '/admin/planned/translations', icon: <Languages size={16} />, planned: true },
-  { label: 'AI enrichment', to: '/admin/planned/enrichment', icon: <Sparkles size={16} />, planned: true },
+  { label: 'Translations', to: '/admin/translations', icon: <Languages size={16} /> },
+  { label: 'AI enrichment', to: '/admin/enrichment', icon: <Sparkles size={16} /> },
   { label: 'Activity logs', to: '/admin/activity', icon: <ListChecks size={16} /> },
   { label: 'Settings', to: '/admin/settings', icon: <Settings size={16} /> },
 ];

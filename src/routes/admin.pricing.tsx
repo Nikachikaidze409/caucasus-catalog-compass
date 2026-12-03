@@ -5,6 +5,7 @@ import { useAdminI18n } from '@/components/admin/admin-i18n';
 import { PageHeader, Panel } from '@/components/admin/admin-shell';
 import { loadRates } from '@/lib/admin-data';
 import { computePricing } from '@/lib/pricing';
+import { PricingRules } from '@/components/admin/pricing-rules';
 
 export const Route = createFileRoute('/admin/pricing')({ component: Pricing });
 
@@ -27,7 +28,7 @@ function Pricing(): React.ReactNode {
           </tbody>
         </table>
       </Panel>
-      <p className="mt-3 text-xs text-slate-500">{t('Rule-based pricing (by supplier, brand, category, price range) is planned; today prices are set per product and are never changed automatically.')}</p>
+      <div className="mt-6"><PricingRules /></div>
     </>
   );
 }

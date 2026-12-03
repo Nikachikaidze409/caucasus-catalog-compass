@@ -9,13 +9,14 @@ import { PageHeader, Panel, buttonClass, ghostButtonClass, inputClass } from '@/
 import { loadRates, translationsSchema } from '@/lib/admin-data';
 import type { Translations } from '@/lib/admin-data';
 import type { Tables } from '@/integrations/supabase/types';
+import { ProductGallery } from '@/components/admin/product-gallery';
 import { computePricing, suggestRetailPrice } from '@/lib/pricing';
 
 export const Route = createFileRoute('/admin/products/$productId')({ component: ProductEditor });
 
 interface Draft { title: string; specs: string; category_id: string; retail_price: string; promo_price: string; corporate_price: string; additional_costs: string; preferred_supplier_id: string; image_url: string; translations: Translations }
 const locales: ReadonlyArray<readonly ['ka' | 'en' | 'ru', AdminKey]> = [['ka', 'Georgian'], ['en', 'English'], ['ru', 'Russian']];
-const lockable: ReadonlyArray<readonly [keyof Draft, string]> = [['title', 'title'], ['specs', 'specs'], ['category_id', 'category'], ['retail_price', 'retail_price'], ['promo_price', 'promo_price'], ['image_url', 'image'], ['translations', 'translations']];
+const lockable: ReadonlyArray<readonly [keyof Draft, string]> = [['title', 'title'], ['specs', 'specs'], ['category_id', 'category'], ['retail_price', 'retail_price'], ['promo_price', 'promo_price'], ['translations', 'translations']];
 function toDraft(p: Readonly<Tables<'products'>>): Draft { return { title: p.title, specs: p.specs, category_id: p.category_id ?? '', retail_price: p.retail_price === null ? '' : String(p.retail_price), promo_price: p.promo_price === null ? '' : String(p.promo_price), corporate_price: p.corporate_price === null ? '' : String(p.corporate_price), additional_costs: String(p.additional_costs), preferred_supplier_id: p.preferred_supplier_id ?? '', image_url: p.image_url, translations: translationsSchema.parse(p.translations) }; }
 function parseNumber(value: string): number | null { return value.trim() === '' ? null : Number(value); }
 
@@ -39,7 +40,7 @@ function ProductEditor(): React.ReactNode {
   const save = useMutation({ mutationFn: async () => {
     const p = product.data;
     if (draft === null || p === undefined) { return; }
-    const update = { title: draft.title.trim(), specs: draft.specs, category_id: draft.category_id === '' ? null : draft.category_id, retail_price: parseNumber(draft.retail_price), promo_price: parseNumber(draft.promo_price), corporate_price: parseNumber(draft.corporate_price), additional_costs: parseNumber(draft.additional_costs) ?? 0, preferred_supplier_id: draft.preferred_supplier_id === '' ? null : draft.preferred_supplier_id, image_url: draft.image_url, translations: draft.translations, updated_at: new Date().toISOString() };
+    const update = { title: draft.title.trim(), specs: draft.specs, category_id: draft.category_id === '' ? null : draft.category_id, retail_price: parseNumber(draft.retail_price), promo_price: parseNumber(draft.promo_price), corporate_price: parseNumber(draft.corporate_price), additional_costs: parseNumber(draft.additional_costs) ?? 0, preferred_supplier_id: draft.preferred_supplier_id === '' ? null : draft.preferred_supplier_id, translations: draft.translations, updated_at: new Date().toISOString() };
     if (update.title === '') { throw new Error(t('Title is required')); }
     if (update.retail_price !== null && update.retail_price <= 0) { throw new Error(t('Selling price must be positive')); }
     const { error } = await supabase.from('products').update(update).eq('id', productId);
@@ -51,14 +52,6 @@ function ProductEditor(): React.ReactNode {
   }, onSuccess: invalidate });
   const unlock = useMutation({ mutationFn: async (id: string) => { const { error } = await supabase.from('field_ownership').update({ locked: false, owner: 'supplier' }).eq('id', id); if (error !== null) { throw new Error(error.message); } }, onSuccess: invalidate });
   const publish = useMutation({ mutationFn: async (on: boolean) => { const { error } = on ? await supabase.rpc('publish_master_product', { _product: productId }) : await supabase.rpc('unpublish_master_product', { _product: productId }); if (error !== null) { throw new Error(error.message); } }, onSuccess: invalidate });
-  const upload = useMutation({ mutationFn: async (file: File) => {
-    const path = `${productId}/${crypto.randomUUID()}.${file.name.split('.').pop() ?? 'jpg'}`;
-    const up = await supabase.storage.from('product-images').upload(path, file, { contentType: file.type, upsert: false });
-    if (up.error !== null) { throw new Error(up.error.message); }
-    const signed = await supabase.storage.from('product-images').createSignedUrl(path, 60 * 60 * 24 * 365 * 10);
-    if (signed.error !== null) { throw new Error(signed.error.message); }
-    return signed.data.signedUrl;
-  }, onSuccess: (url) => { if (draft !== null) { setDraft({ ...draft, image_url: url }); } } });
 
   if (draft === null || product.data === undefined) { return <p className="text-sm text-slate-500">{product.isError ? errorMessage(product.error) : t('Loading…')}</p>; }
   const rateOf = (currency: string): number => rates.data?.[currency] ?? 0;
@@ -72,7 +65,7 @@ function ProductEditor(): React.ReactNode {
   return (
     <>
       <PageHeader title={product.data.title} description={`${product.data.brand} · ${product.data.model} · ${status(product.data.status)}`} actions={<><button type="button" className={buttonClass} disabled={save.isPending} onClick={() => { save.mutate(); }}>{t('Save changes')}</button>{product.data.status === 'published' ? <button type="button" className={ghostButtonClass} onClick={() => { if (window.confirm(t('Unpublish this product from the store?'))) { publish.mutate(false); } }}>{t('Unpublish')}</button> : <button type="button" className={ghostButtonClass} disabled={publish.isPending} onClick={() => { publish.mutate(true); }}>{t('Publish to store')}</button>}</>} />
-      {[save, publish, upload, unlock].map((mutation, index) => (mutation.isError ? <p key={index} className="mb-3 rounded-md bg-red-50 p-3 text-sm text-red-700">{errorMessage(mutation.error)}</p> : null))}
+      {[save, publish, unlock].map((mutation, index) => (mutation.isError ? <p key={index} className="mb-3 rounded-md bg-red-50 p-3 text-sm text-red-700">{errorMessage(mutation.error)}</p> : null))}
       {save.isSuccess ? <p className="mb-3 text-sm text-emerald-700">{t('Saved. Manually edited fields are now locked against supplier imports.')}</p> : null}
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
         <div className="grid gap-4">
@@ -121,10 +114,8 @@ function ProductEditor(): React.ReactNode {
         </div>
         <div className="grid content-start gap-4">
           <Panel>
-            <h2 className="mb-3 font-semibold">{t('Image')}</h2>
-            {draft.image_url === '' ? <div className="grid h-40 place-items-center rounded-md bg-slate-100 text-xs text-slate-500">{t('No image')}</div> : <img src={draft.image_url} alt={draft.title} className="h-48 w-full rounded-md bg-slate-50 object-contain" />}
-            <input type="file" aria-label={t('Image')} accept="image/jpeg,image/png,image/webp" className="mt-3 text-xs" onChange={(event) => { const file = event.target.files?.[0]; if (file !== undefined) { upload.mutate(file); } }} />
-            <p className="mt-1 text-[11px] text-slate-500">{t("Upload a real product photograph. Stored in CET's own storage; save to apply.")}</p>
+            <h2 className="mb-3 font-semibold">{t('Images')}</h2>
+            <ProductGallery productId={productId} legacyUrl={draft.image_url} title={draft.title} />
           </Panel>
           <Panel>
             <h2 className="mb-3 font-semibold">{t('Pricing')}</h2>

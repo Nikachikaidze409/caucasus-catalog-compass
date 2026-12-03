@@ -13,8 +13,10 @@ export const localizedSchema = z.object({ ka: z.string(), en: z.string(), ru: z.
 export const heroSchema = z.object({ ka: z.object({ eyebrow: z.string(), title: z.string(), description: z.string() }), en: z.object({ eyebrow: z.string(), title: z.string(), description: z.string() }), ru: z.object({ eyebrow: z.string(), title: z.string(), description: z.string() }) });
 
 export interface Product {
-  id: string; slug: string; sku: string; model: string; brand: string; category: string; price: number; previousPrice: number | null; image: string; available: boolean; featured: boolean; preview: boolean; specs: string; translations: ReadonlyArray<{ locale: string; title: string; description: string }>;
+  id: string; slug: string; sku: string; model: string; brand: string; category: string; price: number; previousPrice: number | null; image: string; available: boolean; featured: boolean; preview: boolean; specs: string; translations: ReadonlyArray<{ locale: string; title: string; description: string }>; gallery?: ReadonlyArray<GalleryImage>;
 }
+export interface GalleryImage { url: string; thumb: string }
+export const gallerySchema = z.array(z.object({ url: z.string(), thumb: z.string() }));
 export interface Category { id: string; slug: string; icon: string; parentId: string | null; names: z.infer<typeof localizedSchema> }
 const productSchema = z.object({ id: z.string(), slug: z.string(), sku: z.string(), model: z.string(), brand: z.string(), category: z.string(), price: z.number(), previousPrice: z.number().nullable(), image: z.string(), available: z.boolean(), featured: z.boolean(), preview: z.boolean(), specs: z.string(), translations: z.array(z.object({ locale: z.string(), title: z.string(), description: z.string() })) });
 export const catalogPageSchema = z.object({ total: z.number(), brands: z.array(z.object({ name: z.string(), count: z.number() })), items: z.array(productSchema) });

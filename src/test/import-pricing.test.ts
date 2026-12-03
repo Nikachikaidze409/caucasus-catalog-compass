@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { matchKey, normalizeRow, parsePrice, parseWorkbook, suggestMapping } from '@/lib/import-parser';
-import { computePricing, suggestRetailPrice } from '@/lib/pricing';
+import { computePricing, rulePrice, suggestRetailPrice } from '@/lib/pricing';
 
 const uploads = '/mnt/user-uploads/projects/a6d789e0-8f39-4bd4-b710-b608775aa1bc';
 const workbookName = existsSync(uploads) ? readdirSync(uploads).find((name) => name.endsWith('.xlsx')) : undefined;
@@ -52,4 +52,13 @@ describe.skipIf(workbookName === undefined)('Megatechnica workbook', () => {
     expect(normalized.incoming.promo_price).toBe(180);
     expect(normalized.incoming.url).toContain('megatechnica.ge');
   });
+});
+
+describe('pricing rules', () => {
+  it('fixed profit adds the amount to total cost', () => { expect(rulePrice(100, 'fixed_profit', 25, 'none')).toBe(125); });
+  it('markup multiplies total cost', () => { expect(rulePrice(100, 'markup', 30, 'none')).toBe(130); });
+  it('target gross margin divides by (1 − margin)', () => { expect(rulePrice(80, 'target_margin', 20, 'none')).toBe(100); });
+  it('whole rounding rounds up to the next lari', () => { expect(rulePrice(100, 'markup', 10.5, 'whole')).toBe(111); });
+  it('nine rounding ends prices in 9', () => { expect(rulePrice(100, 'markup', 30, 'nine')).toBe(139); expect(rulePrice(100, 'fixed_profit', 29, 'nine')).toBe(129); });
+  it('rejects a target margin of 100% or more', () => { expect(rulePrice(100, 'target_margin', 100, 'none')).toBeNull(); });
 });

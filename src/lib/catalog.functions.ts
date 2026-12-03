@@ -3,10 +3,10 @@ import { queryOptions } from '@tanstack/react-query';
 import { notFound } from '@tanstack/react-router';
 import { z } from 'zod';
 import { publicCatalogClient } from './catalog.server';
-import { heroSchema, localizedSchema, localeSchema, discoverySchema, parseBrands, catalogPageSchema, CATALOG_PAGE_SIZE } from './store';
-import type { Category, Product, Discovery, Locale, CatalogPage } from './store';
+import { heroSchema, localizedSchema, localeSchema, discoverySchema, parseBrands, catalogPageSchema, gallerySchema, CATALOG_PAGE_SIZE } from './store';
+import type { Category, GalleryImage, Product, Discovery, Locale, CatalogPage } from './store';
 
-const productSelect = 'id,slug,sku,model,price,previous_price,image_url,available,featured,is_preview,specs,brands(name),categories(slug),product_translations(locale,title,description)';
+const productSelect = 'id,slug,sku,model,price,previous_price,image_url,available,featured,is_preview,specs,gallery,brands(name),categories(slug),product_translations(locale,title,description)';
 
 export const getCatalog = createServerFn({ method: 'GET' }).handler(async () => {
   const client = publicCatalogClient();
@@ -16,7 +16,7 @@ export const getCatalog = createServerFn({ method: 'GET' }).handler(async () => 
     client.from('website_settings').select('value').eq('key', 'hero').single()
   ]);
   if (productsResult.error !== null || categoriesResult.error !== null || heroResult.error !== null) { throw new Error('Catalog could not be loaded'); }
-  const products: Array<Product> = productsResult.data.map((row) => ({ id: row.id, slug: row.slug, sku: row.sku, model: row.model, price: row.price, previousPrice: row.previous_price, image: row.image_url, available: row.available, featured: row.featured, preview: row.is_preview, specs: row.specs, brand: row.brands.name, category: row.categories.slug, translations: row.product_translations }));
+  const products: Array<Product> = productsResult.data.map((row) => ({ id: row.id, slug: row.slug, sku: row.sku, model: row.model, price: row.price, previousPrice: row.previous_price, image: row.image_url, available: row.available, featured: row.featured, preview: row.is_preview, specs: row.specs, brand: row.brands.name, category: row.categories.slug, translations: row.product_translations, gallery: parseGallery(row.gallery) }));
   const categories: Array<Category> = categoriesResult.data.map((row) => ({ id: row.id, slug: row.slug, icon: row.icon, parentId: row.parent_id, names: localizedSchema.parse(row.names) }));
   return { products, categories, hero: heroSchema.parse(heroResult.data.value) };
 });
@@ -38,10 +38,12 @@ export const getProductBySlug = createServerFn({ method: 'GET' }).validator(z.ob
   if (result.error !== null) { throw new Error('Product could not be loaded'); }
   const row = result.data;
   if (row === null) { throw notFound(); }
-  return { id: row.id, slug: row.slug, sku: row.sku, model: row.model, price: row.price, previousPrice: row.previous_price, image: row.image_url, available: row.available, featured: row.featured, preview: row.is_preview, specs: row.specs, brand: row.brands.name, category: row.categories.slug, translations: row.product_translations };
+  return { id: row.id, slug: row.slug, sku: row.sku, model: row.model, price: row.price, previousPrice: row.previous_price, image: row.image_url, available: row.available, featured: row.featured, preview: row.is_preview, specs: row.specs, brand: row.brands.name, category: row.categories.slug, translations: row.product_translations, gallery: parseGallery(row.gallery) };
 });
 function buildProductQuery(slug: string) {
   return queryOptions({ queryKey: ['cet-product', slug], queryFn: () => getProductBySlug({ data: { slug } }), staleTime: 60_000 });
 }
 export function catalogSearchQuery(locale: Locale, search: Discovery, pageSize: number = CATALOG_PAGE_SIZE): ReturnType<typeof buildSearchQuery> { return buildSearchQuery(locale, search, pageSize); }
 export function productQuery(slug: string): ReturnType<typeof buildProductQuery> { return buildProductQuery(slug); }
+
+function parseGallery(value: unknown): Array<GalleryImage> { const parsed = gallerySchema.safeParse(value); return parsed.success ? parsed.data : []; }

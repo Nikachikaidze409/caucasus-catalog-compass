@@ -138,6 +138,60 @@ export type Database = {
           },
         ]
       }
+      enrichment_suggestions: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          decided_at: string | null
+          decided_by: string | null
+          id: string
+          kind: string
+          locale: string
+          needs_review: boolean
+          product_id: string
+          sources: NonNullable<Json>
+          status: string
+          value: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          decided_at?: string | null
+          decided_by?: string | null
+          id?: string
+          kind: string
+          locale?: string
+          needs_review?: boolean
+          product_id: string
+          sources?: NonNullable<Json>
+          status?: string
+          value: NonNullable<Json>
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          decided_at?: string | null
+          decided_by?: string | null
+          id?: string
+          kind?: string
+          locale?: string
+          needs_review?: boolean
+          product_id?: string
+          sources?: NonNullable<Json>
+          status?: string
+          value?: NonNullable<Json>
+        }
+        Relationships: [
+          {
+            foreignKeyName: "enrichment_suggestions_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       field_ownership: {
         Row: {
           field: string
@@ -173,6 +227,170 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "field_ownership_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pricing_proposals: {
+        Row: {
+          created_at: string
+          current_price: number | null
+          decided_at: string | null
+          decided_by: string | null
+          id: string
+          manual_override: boolean
+          product_id: string
+          proposed_price: number
+          rule_id: string | null
+          status: string
+          total_cost: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          current_price?: number | null
+          decided_at?: string | null
+          decided_by?: string | null
+          id?: string
+          manual_override?: boolean
+          product_id: string
+          proposed_price: number
+          rule_id?: string | null
+          status?: string
+          total_cost: number
+        }
+        Update: {
+          created_at?: string
+          current_price?: number | null
+          decided_at?: string | null
+          decided_by?: string | null
+          id?: string
+          manual_override?: boolean
+          product_id?: string
+          proposed_price?: number
+          rule_id?: string | null
+          status?: string
+          total_cost?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pricing_proposals_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pricing_proposals_rule_id_fkey"
+            columns: ["rule_id"]
+            isOneToOne: false
+            referencedRelation: "pricing_rules"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pricing_rules: {
+        Row: {
+          active: boolean
+          created_at: string
+          created_by: string | null
+          id: string
+          max_cost: number | null
+          method: string
+          min_cost: number | null
+          name: string
+          priority: number
+          rounding: string
+          scope: string
+          scope_value: string
+          updated_at: string
+          value: number
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          max_cost?: number | null
+          method: string
+          min_cost?: number | null
+          name: string
+          priority?: number
+          rounding?: string
+          scope?: string
+          scope_value?: string
+          updated_at?: string
+          value: number
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          max_cost?: number | null
+          method?: string
+          min_cost?: number | null
+          name?: string
+          priority?: number
+          rounding?: string
+          scope?: string
+          scope_value?: string
+          updated_at?: string
+          value?: number
+        }
+        Relationships: []
+      }
+      product_images: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          height: number | null
+          id: string
+          is_primary: boolean
+          position: number
+          product_id: string
+          source: string
+          source_url: string
+          storage_path: string
+          thumb_path: string
+          width: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          height?: number | null
+          id?: string
+          is_primary?: boolean
+          position?: number
+          product_id: string
+          source?: string
+          source_url?: string
+          storage_path: string
+          thumb_path: string
+          width?: number | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          height?: number | null
+          id?: string
+          is_primary?: boolean
+          position?: number
+          product_id?: string
+          source?: string
+          source_url?: string
+          storage_path?: string
+          thumb_path?: string
+          width?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_images_product_id_fkey"
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "products"
@@ -346,6 +564,7 @@ export type Database = {
           category_id: string
           created_at: string
           featured: boolean
+          gallery: NonNullable<Json>
           id: string
           image_url: string
           is_preview: boolean
@@ -364,6 +583,7 @@ export type Database = {
           category_id: string
           created_at?: string
           featured?: boolean
+          gallery?: NonNullable<Json>
           id?: string
           image_url: string
           is_preview?: boolean
@@ -381,6 +601,7 @@ export type Database = {
           category_id?: string
           created_at?: string
           featured?: boolean
+          gallery?: NonNullable<Json>
           id?: string
           image_url?: string
           is_preview?: boolean
@@ -464,6 +685,7 @@ export type Database = {
           id: string
           idempotency_key: string
           sheets_count: number
+          staged_rows: number
           status: string
           summary: NonNullable<Json>
           supplier_id: string
@@ -480,6 +702,7 @@ export type Database = {
           id?: string
           idempotency_key: string
           sheets_count?: number
+          staged_rows?: number
           status?: string
           summary?: NonNullable<Json>
           supplier_id: string
@@ -495,6 +718,7 @@ export type Database = {
           id?: string
           idempotency_key?: string
           sheets_count?: number
+          staged_rows?: number
           status?: string
           summary?: NonNullable<Json>
           supplier_id?: string
@@ -849,8 +1073,17 @@ export type Database = {
     }
     Functions: {
       admin_dashboard_stats: { Args: Record<PropertyKey, never>; Returns: Json }
+      calculate_pricing_proposals: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       classify_import_job: { Args: { _job: string }; Returns: Json }
+      classify_import_job_base: { Args: { _job: string }; Returns: Json }
       commit_supplier_import: { Args: { _job: string }; Returns: Json }
+      decide_pricing_proposals: {
+        Args: { _approve: boolean; _ids: string[] }
+        Returns: Json
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -858,9 +1091,23 @@ export type Database = {
         }
         Returns: boolean
       }
+      product_image_url: { Args: { _id: string }; Returns: string }
       publish_master_product: { Args: { _product: string }; Returns: string }
+      reorder_product_images: {
+        Args: { _ids: string[]; _product: string }
+        Returns: undefined
+      }
       require_admin: { Args: Record<PropertyKey, never>; Returns: undefined }
       rollback_supplier_import: { Args: { _job: string }; Returns: Json }
+      rule_price: {
+        Args: {
+          _cost: number
+          _method: string
+          _rounding: string
+          _value: number
+        }
+        Returns: number
+      }
       search_catalog: {
         Args: {
           _available: boolean
@@ -877,6 +1124,14 @@ export type Database = {
           _spec: string
         }
         Returns: Json
+      }
+      set_primary_product_image: {
+        Args: { _image: string }
+        Returns: undefined
+      }
+      sync_product_primary_image: {
+        Args: { _product: string }
+        Returns: undefined
       }
       unpublish_master_product: {
         Args: { _product: string }

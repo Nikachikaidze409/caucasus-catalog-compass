@@ -71,6 +71,34 @@
       "when": 1796297583817,
       "tag": "0009_admin_preferences",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796298937157,
+      "tag": "0010_product_image_gallery",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796299068456,
+      "tag": "0011_pricing_rules",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796299206869,
+      "tag": "0012_enrichment_suggestions",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796299380516,
+      "tag": "0013_import_reliability",
+      "breakpoints": true
     }
   ]
 }

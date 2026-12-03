@@ -27,10 +27,12 @@ import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminActivityRouteImport } from './routes/admin.activity'
 import { Route as AdminBrandsRouteImport } from './routes/admin.brands'
 import { Route as AdminCategoriesRouteImport } from './routes/admin.categories'
+import { Route as AdminEnrichmentRouteImport } from './routes/admin.enrichment'
 import { Route as AdminHistoryRouteImport } from './routes/admin.history'
 import { Route as AdminPricingRouteImport } from './routes/admin.pricing'
 import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
 import { Route as AdminSuppliersRouteImport } from './routes/admin.suppliers'
+import { Route as AdminTranslationsRouteImport } from './routes/admin.translations'
 import { Route as LocaleProductsIndexRouteImport } from './routes/$locale.products.index'
 import { Route as LocaleProductsSlugRouteImport } from './routes/$locale.products.$slug'
 import { Route as AuthenticatedLocaleAccountRouteImport } from './routes/_authenticated/$locale.account'
@@ -39,6 +41,7 @@ import { Route as AdminImportsJobIdRouteImport } from './routes/admin.imports.$j
 import { Route as AdminPlannedSectionRouteImport } from './routes/admin.planned.$section'
 import { Route as AdminProductsIndexRouteImport } from './routes/admin.products.index'
 import { Route as AdminProductsProductIdRouteImport } from './routes/admin.products.$productId'
+import { Route as ApiPublicImagesImageIdRouteImport } from './routes/api/public/images/$imageId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -129,6 +132,11 @@ const AdminCategoriesRoute = AdminCategoriesRouteImport.update({
   path: '/categories',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminEnrichmentRoute = AdminEnrichmentRouteImport.update({
+  id: '/enrichment',
+  path: '/enrichment',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminHistoryRoute = AdminHistoryRouteImport.update({
   id: '/history',
   path: '/history',
@@ -147,6 +155,11 @@ const AdminSettingsRoute = AdminSettingsRouteImport.update({
 const AdminSuppliersRoute = AdminSuppliersRouteImport.update({
   id: '/suppliers',
   path: '/suppliers',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminTranslationsRoute = AdminTranslationsRouteImport.update({
+  id: '/translations',
+  path: '/translations',
   getParentRoute: () => AdminRoute,
 } as any)
 const LocaleProductsIndexRoute = LocaleProductsIndexRouteImport.update({
@@ -190,6 +203,11 @@ const AdminProductsProductIdRoute = AdminProductsProductIdRouteImport.update({
   path: '/products/$productId',
   getParentRoute: () => AdminRoute,
 } as any)
+const ApiPublicImagesImageIdRoute = ApiPublicImagesImageIdRouteImport.update({
+  id: '/api/public/images/$imageId',
+  path: '/api/public/images/$imageId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -207,10 +225,12 @@ export interface FileRoutesByFullPath {
   '/admin/activity': typeof AdminActivityRoute
   '/admin/brands': typeof AdminBrandsRoute
   '/admin/categories': typeof AdminCategoriesRoute
+  '/admin/enrichment': typeof AdminEnrichmentRoute
   '/admin/history': typeof AdminHistoryRoute
   '/admin/pricing': typeof AdminPricingRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/suppliers': typeof AdminSuppliersRoute
+  '/admin/translations': typeof AdminTranslationsRoute
   '/$locale/': typeof LocaleIndexRoute
   '/admin/': typeof AdminIndexRoute
   '/$locale/products/$slug': typeof LocaleProductsSlugRoute
@@ -221,6 +241,7 @@ export interface FileRoutesByFullPath {
   '/$locale/products/': typeof LocaleProductsIndexRoute
   '/admin/imports/': typeof AdminImportsIndexRoute
   '/admin/products/': typeof AdminProductsIndexRoute
+  '/api/public/images/$imageId': typeof ApiPublicImagesImageIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -235,10 +256,12 @@ export interface FileRoutesByTo {
   '/admin/activity': typeof AdminActivityRoute
   '/admin/brands': typeof AdminBrandsRoute
   '/admin/categories': typeof AdminCategoriesRoute
+  '/admin/enrichment': typeof AdminEnrichmentRoute
   '/admin/history': typeof AdminHistoryRoute
   '/admin/pricing': typeof AdminPricingRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/suppliers': typeof AdminSuppliersRoute
+  '/admin/translations': typeof AdminTranslationsRoute
   '/$locale': typeof LocaleIndexRoute
   '/admin': typeof AdminIndexRoute
   '/$locale/products/$slug': typeof LocaleProductsSlugRoute
@@ -249,6 +272,7 @@ export interface FileRoutesByTo {
   '/$locale/products': typeof LocaleProductsIndexRoute
   '/admin/imports': typeof AdminImportsIndexRoute
   '/admin/products': typeof AdminProductsIndexRoute
+  '/api/public/images/$imageId': typeof ApiPublicImagesImageIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -268,10 +292,12 @@ export interface FileRoutesById {
   '/admin/activity': typeof AdminActivityRoute
   '/admin/brands': typeof AdminBrandsRoute
   '/admin/categories': typeof AdminCategoriesRoute
+  '/admin/enrichment': typeof AdminEnrichmentRoute
   '/admin/history': typeof AdminHistoryRoute
   '/admin/pricing': typeof AdminPricingRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/suppliers': typeof AdminSuppliersRoute
+  '/admin/translations': typeof AdminTranslationsRoute
   '/$locale/': typeof LocaleIndexRoute
   '/admin/': typeof AdminIndexRoute
   '/$locale/products/$slug': typeof LocaleProductsSlugRoute
@@ -282,6 +308,7 @@ export interface FileRoutesById {
   '/$locale/products/': typeof LocaleProductsIndexRoute
   '/admin/imports/': typeof AdminImportsIndexRoute
   '/admin/products/': typeof AdminProductsIndexRoute
+  '/api/public/images/$imageId': typeof ApiPublicImagesImageIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -301,10 +328,12 @@ export interface FileRouteTypes {
     | '/admin/activity'
     | '/admin/brands'
     | '/admin/categories'
+    | '/admin/enrichment'
     | '/admin/history'
     | '/admin/pricing'
     | '/admin/settings'
     | '/admin/suppliers'
+    | '/admin/translations'
     | '/$locale/'
     | '/admin/'
     | '/$locale/products/$slug'
@@ -315,6 +344,7 @@ export interface FileRouteTypes {
     | '/$locale/products/'
     | '/admin/imports/'
     | '/admin/products/'
+    | '/api/public/images/$imageId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -329,10 +359,12 @@ export interface FileRouteTypes {
     | '/admin/activity'
     | '/admin/brands'
     | '/admin/categories'
+    | '/admin/enrichment'
     | '/admin/history'
     | '/admin/pricing'
     | '/admin/settings'
     | '/admin/suppliers'
+    | '/admin/translations'
     | '/$locale'
     | '/admin'
     | '/$locale/products/$slug'
@@ -343,6 +375,7 @@ export interface FileRouteTypes {
     | '/$locale/products'
     | '/admin/imports'
     | '/admin/products'
+    | '/api/public/images/$imageId'
   id:
     | '__root__'
     | '/'
@@ -361,10 +394,12 @@ export interface FileRouteTypes {
     | '/admin/activity'
     | '/admin/brands'
     | '/admin/categories'
+    | '/admin/enrichment'
     | '/admin/history'
     | '/admin/pricing'
     | '/admin/settings'
     | '/admin/suppliers'
+    | '/admin/translations'
     | '/$locale/'
     | '/admin/'
     | '/$locale/products/$slug'
@@ -375,6 +410,7 @@ export interface FileRouteTypes {
     | '/$locale/products/'
     | '/admin/imports/'
     | '/admin/products/'
+    | '/api/public/images/$imageId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -384,6 +420,7 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRouteWithChildren
   AuthRoute: typeof AuthRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  ApiPublicImagesImageIdRoute: typeof ApiPublicImagesImageIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -514,6 +551,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminCategoriesRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/enrichment': {
+      id: '/admin/enrichment'
+      path: '/enrichment'
+      fullPath: '/admin/enrichment'
+      preLoaderRoute: typeof AdminEnrichmentRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/history': {
       id: '/admin/history'
       path: '/history'
@@ -540,6 +584,13 @@ declare module '@tanstack/react-router' {
       path: '/suppliers'
       fullPath: '/admin/suppliers'
       preLoaderRoute: typeof AdminSuppliersRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/translations': {
+      id: '/admin/translations'
+      path: '/translations'
+      fullPath: '/admin/translations'
+      preLoaderRoute: typeof AdminTranslationsRouteImport
       parentRoute: typeof AdminRoute
     }
     '/$locale/products/': {
@@ -598,6 +649,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminProductsProductIdRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/api/public/images/$imageId': {
+      id: '/api/public/images/$imageId'
+      path: '/api/public/images/$imageId'
+      fullPath: '/api/public/images/$imageId'
+      preLoaderRoute: typeof ApiPublicImagesImageIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -655,10 +713,12 @@ interface AdminRouteChildren {
   AdminActivityRoute: typeof AdminActivityRoute
   AdminBrandsRoute: typeof AdminBrandsRoute
   AdminCategoriesRoute: typeof AdminCategoriesRoute
+  AdminEnrichmentRoute: typeof AdminEnrichmentRoute
   AdminHistoryRoute: typeof AdminHistoryRoute
   AdminPricingRoute: typeof AdminPricingRoute
   AdminSettingsRoute: typeof AdminSettingsRoute
   AdminSuppliersRoute: typeof AdminSuppliersRoute
+  AdminTranslationsRoute: typeof AdminTranslationsRoute
   AdminIndexRoute: typeof AdminIndexRoute
   AdminImportsJobIdRoute: typeof AdminImportsJobIdRoute
   AdminPlannedSectionRoute: typeof AdminPlannedSectionRoute
@@ -671,10 +731,12 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminActivityRoute: AdminActivityRoute,
   AdminBrandsRoute: AdminBrandsRoute,
   AdminCategoriesRoute: AdminCategoriesRoute,
+  AdminEnrichmentRoute: AdminEnrichmentRoute,
   AdminHistoryRoute: AdminHistoryRoute,
   AdminPricingRoute: AdminPricingRoute,
   AdminSettingsRoute: AdminSettingsRoute,
   AdminSuppliersRoute: AdminSuppliersRoute,
+  AdminTranslationsRoute: AdminTranslationsRoute,
   AdminIndexRoute: AdminIndexRoute,
   AdminImportsJobIdRoute: AdminImportsJobIdRoute,
   AdminPlannedSectionRoute: AdminPlannedSectionRoute,
@@ -692,6 +754,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRouteWithChildren,
   AuthRoute: AuthRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  ApiPublicImagesImageIdRoute: ApiPublicImagesImageIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
