@@ -388,6 +388,9 @@ const ka = {
   'The AI service is busy. Try again in a minute.': 'AI სერვისი გადატვირთულია. სცადეთ ერთ წუთში.',
   'The AI service could not complete the request.': 'AI სერვისმა მოთხოვნა ვერ შეასრულა.',
   // Server messages (raised by database functions)
+  'Resuming an interrupted import': 'შეწყვეტილი იმპორტის გაგრძელება',
+  'The upload was interrupted. Upload the same file again to resume.': 'ატვირთვა შეწყდა. გასაგრძელებლად ხელახლა ატვირთეთ იგივე ფაილი.',
+  'Import is incomplete: not every row was received. Upload the same file again to resume.': 'იმპორტი არასრულია: ყველა სტრიქონი არ მიღებულა. გასაგრძელებლად ხელახლა ატვირთეთ იგივე ფაილი.',
   'Administrator permission required': 'საჭიროა ადმინისტრატორის უფლება',
   'Import is not open for review': 'იმპორტი განხილვისთვის ღია არ არის',
   'Import has already been committed or is not ready': 'იმპორტი უკვე საბოლოოდ დადასტურებულია ან ჯერ მზად არ არის',

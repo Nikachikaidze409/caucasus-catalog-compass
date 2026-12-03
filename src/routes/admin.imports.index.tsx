@@ -47,14 +47,40 @@ function NewImport(): React.ReactNode {
     setTemplateNote(note);
   }
 
+  const stageRows = async (jobId: string, active: typeof sheets): Promise<void> => {
+    if (supplier === undefined) { return; }
+    const rows = active.flatMap((sheet) => sheet.rows.map((row) => { const normalized = normalizeRow(row, mapping, supplier.default_currency); return { job_id: jobId, sheet: sheet.name, row_number: row.row, raw: row.cells, hyperlinks: row.links, incoming: normalized.incoming, proposed: normalized.incoming, errors: normalized.errors, match_key: normalized.key }; }));
+    const chunks = Array.from({ length: Math.ceil(rows.length / 500) }, (_, index) => rows.slice(index * 500, index * 500 + 500));
+    await chunks.reduce<Promise<void>>(async (previous, chunk, index) => {
+      await previous;
+      setProgress(t('Staging {n} rows', { n: `${num(Math.min(rows.length, (index + 1) * 500))} / ${num(rows.length)}` }));
+      let result = await supabase.from('supplier_import_rows').insert(chunk);
+      if (result.error !== null) { result = await supabase.from('supplier_import_rows').insert(chunk); }
+      if (result.error !== null) { throw new Error(t('The upload was interrupted. Upload the same file again to resume.')); }
+    }, Promise.resolve());
+    setProgress(t('Comparing with existing supplier and CET products'));
+    const classified = await supabase.rpc('classify_import_job', { _job: jobId });
+    if (classified.error !== null) { throw new Error(classified.error.message); }
+  };
   const stage = useMutation({
     mutationFn: async () => {
       if (file === null || supplier === undefined) { throw new Error(t('Choose a supplier and a file')); }
       const fields = Object.values(mapping);
       if (!fields.includes('brand') || !fields.includes('model') || !fields.includes('purchase_price')) { throw new Error(t('Map at least Brand, Model and Purchase price')); }
       const key = `${supplier.id}:${await sha256(file.buffer)}`;
-      const existing = await supabase.from('supplier_import_jobs').select('id').eq('idempotency_key', key).maybeSingle();
-      if (existing.data !== null) { return existing.data.id; }
+      const existing = await supabase.from('supplier_import_jobs').select('id,status').eq('idempotency_key', key).maybeSingle();
+      if (existing.data !== null && existing.data.status !== 'staging') { return existing.data.id; }
+      const active = sheets.filter((sheet) => included[sheet.name] === true);
+      const total = active.reduce((sum, sheet) => sum + sheet.rows.length, 0);
+      if (existing.data !== null) {
+        // Interrupted upload of this exact file: discard the partial rows and stage it again.
+        setProgress(t('Resuming an interrupted import'));
+        const cleared = await supabase.from('supplier_import_rows').delete().eq('job_id', existing.data.id);
+        if (cleared.error !== null) { throw new Error(cleared.error.message); }
+        await supabase.from('supplier_import_jobs').update({ total_rows: total, sheets_count: active.length }).eq('id', existing.data.id);
+        await stageRows(existing.data.id, active);
+        return existing.data.id;
+      }
       const signature = headerSignature(headers);
       const latest = await supabase.from('supplier_import_templates').select('id,version,mapping').eq('supplier_id', supplier.id).order('version', { ascending: false }).limit(1).maybeSingle();
       let templateId = latest.data?.id ?? null;
@@ -63,19 +89,9 @@ function NewImport(): React.ReactNode {
         if (created.error !== null) { throw new Error(created.error.message); }
         templateId = created.data.id;
       }
-      const active = sheets.filter((sheet) => included[sheet.name] === true);
-      const total = active.reduce((sum, sheet) => sum + sheet.rows.length, 0);
       const job = await supabase.from('supplier_import_jobs').insert({ supplier_id: supplier.id, template_id: templateId, filename: file.name, idempotency_key: key, sheets_count: active.length, total_rows: total }).select('id').single();
       if (job.error !== null) { throw new Error(job.error.message); }
-      const rows = active.flatMap((sheet) => sheet.rows.map((row) => { const normalized = normalizeRow(row, mapping, supplier.default_currency); return { job_id: job.data.id, sheet: sheet.name, row_number: row.row, raw: row.cells, hyperlinks: row.links, incoming: normalized.incoming, proposed: normalized.incoming, errors: normalized.errors, match_key: normalized.key }; }));
-      setProgress(t('Staging {n} rows', { n: num(rows.length) }));
-      const chunks = Array.from({ length: Math.ceil(rows.length / 500) }, (_, index) => rows.slice(index * 500, index * 500 + 500));
-      const inserted = await Promise.all(chunks.map(async (chunk) => { const result = await supabase.from('supplier_import_rows').insert(chunk); return result; }));
-      const failed = inserted.find((result) => result.error !== null);
-      if (failed !== undefined && failed.error !== null) { throw new Error(failed.error.message); }
-      setProgress(t('Comparing with existing supplier and CET products'));
-      const classified = await supabase.rpc('classify_import_job', { _job: job.data.id });
-      if (classified.error !== null) { throw new Error(classified.error.message); }
+      await stageRows(job.data.id, active);
       return job.data.id;
     },
     onSuccess: (jobId) => { void navigate({ to: '/admin/imports/$jobId', params: { jobId } }); },

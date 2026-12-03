@@ -4,6 +4,7 @@ import { notFound } from '@tanstack/react-router';
 import { z } from 'zod';
 import { publicCatalogClient } from './catalog.server';
 import { heroSchema, localizedSchema, localeSchema, discoverySchema, parseBrands, catalogPageSchema, gallerySchema, CATALOG_PAGE_SIZE } from './store';
+import type { Json } from '@/integrations/supabase/types';
 import type { Category, GalleryImage, Product, Discovery, Locale, CatalogPage } from './store';
 
 const productSelect = 'id,slug,sku,model,price,previous_price,image_url,available,featured,is_preview,specs,gallery,brands(name),categories(slug),product_translations(locale,title,description)';
@@ -46,4 +47,4 @@ function buildProductQuery(slug: string) {
 export function catalogSearchQuery(locale: Locale, search: Discovery, pageSize: number = CATALOG_PAGE_SIZE): ReturnType<typeof buildSearchQuery> { return buildSearchQuery(locale, search, pageSize); }
 export function productQuery(slug: string): ReturnType<typeof buildProductQuery> { return buildProductQuery(slug); }
 
-function parseGallery(value: unknown): Array<GalleryImage> { const parsed = gallerySchema.safeParse(value); return parsed.success ? parsed.data : []; }
+function parseGallery(value: Json): Array<GalleryImage> { const parsed = gallerySchema.safeParse(value); return parsed.success ? parsed.data : []; }

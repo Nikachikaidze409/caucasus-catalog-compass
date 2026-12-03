@@ -2,6 +2,7 @@ import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { translationsSchema } from './admin-data';
+import type { Translations } from './admin-data';
 
 const localeList = ['ka', 'en', 'ru'] as const;
 const languageName = { ka: 'Georgian', en: 'English', ru: 'Russian' } as const;
@@ -17,33 +18,37 @@ const translationJson = { type: 'object', additionalProperties: false, required:
 // Fills empty or unapproved translations from the best available source language. Results stay unapproved.
 export const translateProducts = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => z.object({ ids: z.array(z.uuid()).min(1).max(20), locales: z.array(z.enum(localeList)).min(1) }).parse(input))
+  .validator(z.object({ ids: z.array(z.uuid()).min(1).max(20), locales: z.array(z.enum(localeList)).min(1) }))
   .handler(async ({ data, context }): Promise<{ translated: number; failed: number }> => {
     await assertAdmin(context.supabase, context.userId);
     const { aiJson } = await import('./ai.server');
+    const counts = { translated: 0, failed: 0 };
     const { data: rows, error } = await context.supabase.from('products').select('id,title,brand,model,specs,translations').in('id', data.ids);
     if (error !== null) { throw new Error(error.message); }
-    let translated = 0; let failed = 0;
-    for (const row of rows) {
-      const tr = translationsSchema.parse(row.translations);
+    const jobs = rows.flatMap((row) => data.locales.map((target) => ({ row, target })));
+    const results = await jobs.reduce<Promise<Map<string, Translations>>>(async (previous, { row, target }) => {
+      const done = await previous;
+      const tr = done.get(row.id) ?? translationsSchema.parse(row.translations);
+      done.set(row.id, tr);
       const source = localeList.find((loc) => tr[loc].approved && tr[loc].title !== '') ?? localeList.find((loc) => tr[loc].title !== '');
+      if (target === source || tr[target].approved) { return done; }
       const sourceTitle = source === undefined ? row.title : tr[source].title;
       const sourceDescription = source === undefined ? '' : tr[source].description;
-      for (const target of data.locales) {
-        if (target === source || tr[target].approved) { continue; }
-        try {
-          const out = await aiJson(
-            `You translate consumer electronics product copy for a premium Georgian retailer into ${languageName[target]}. Translate faithfully; never add facts, specifications, claims or prices that are not in the source. Keep brand names, model numbers and units unchanged. Use natural, professional commercial wording.`,
-            `Brand: ${row.brand}\nModel: ${row.model}\nTitle: ${sourceTitle}\nDescription: ${sourceDescription}`,
-            'translation', translationJson, translationOut,
-          );
-          tr[target] = { ...tr[target], title: out.title.trim(), description: out.description.trim(), approved: false };
-          translated += 1;
-        } catch { failed += 1; }
-      }
-      const update = await context.supabase.from('products').update({ translations: tr, updated_at: new Date().toISOString() }).eq('id', row.id);
-      if (update.error !== null) { throw new Error(update.error.message); }
-    }
+      try {
+        const out = await aiJson(
+          `You translate consumer electronics product copy for a premium Georgian retailer into ${languageName[target]}. Translate faithfully; never add facts, specifications, claims or prices that are not in the source. Keep brand names, model numbers and units unchanged. Use natural, professional commercial wording.`,
+          `Brand: ${row.brand}\nModel: ${row.model}\nTitle: ${sourceTitle}\nDescription: ${sourceDescription}`,
+          'translation', translationJson, translationOut,
+        );
+        tr[target] = { ...tr[target], title: out.title.trim(), description: out.description.trim(), approved: false };
+        counts.translated += 1;
+      } catch { counts.failed += 1; }
+      return done;
+    }, Promise.resolve(new Map<string, Translations>()));
+    const updates = await Promise.all([...results.entries()].map(async ([id, tr]) => { const result = await context.supabase.from('products').update({ translations: tr, updated_at: new Date().toISOString() }).eq('id', id); return result; }));
+    const failedUpdate = updates.find((u) => u.error !== null);
+    if (failedUpdate?.error) { throw new Error(failedUpdate.error.message); }
+    const { translated, failed } = counts;
     return { translated, failed };
   });
 
@@ -62,7 +67,7 @@ const enrichmentJson = {
 // Builds sourced suggestions from supplier rows and their embedded product links. Nothing is applied until approved.
 export const enrichProduct = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => z.object({ productId: z.uuid() }).parse(input))
+  .validator(z.object({ productId: z.uuid() }))
   .handler(async ({ data, context }): Promise<{ suggestions: number; pagesRead: number; unverified: number }> => {
     await assertAdmin(context.supabase, context.userId);
     const { aiJson, readSupplierPage } = await import('./ai.server');
@@ -71,7 +76,7 @@ export const enrichProduct = createServerFn({ method: 'POST' })
     const offers = await context.supabase.from('supplier_products').select('name,brand,model,category,specs,source_url').eq('master_product_id', data.productId).limit(5);
     if (offers.error !== null) { throw new Error(offers.error.message); }
     const links = [...new Set(offers.data.map((o) => o.source_url).filter((u) => u !== ''))].slice(0, 3);
-    const pages = (await Promise.all(links.map(readSupplierPage))).filter((p) => p !== null);
+    const pages = (await Promise.all(links.map((link) => readSupplierPage(link)))).filter((p) => p !== null);
     const supplierText = offers.data.map((o) => `Supplier row: ${o.name} | ${o.brand} ${o.model} | ${o.category} | ${o.specs}`).join('\n');
     if (pages.length === 0 && supplierText.trim() === '') { throw new Error('No supplier data or readable supplier links for this product'); }
     const pageText = pages.map((p) => `SOURCE ${p.url}\n${p.text}\nIMAGES: ${p.images.join(' ')}`).join('\n\n');
@@ -97,7 +102,7 @@ export const enrichProduct = createServerFn({ method: 'POST' })
 // Applies one approved suggestion. Descriptions stay unapproved translations; images are copied into CET storage.
 export const approveSuggestion = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => z.object({ id: z.uuid(), approve: z.boolean() }).parse(input))
+  .validator(z.object({ id: z.uuid(), approve: z.boolean() }))
   .handler(async ({ data, context }): Promise<{ ok: boolean }> => {
     await assertAdmin(context.supabase, context.userId);
     const s = await context.supabase.from('enrichment_suggestions').select('*').eq('id', data.id).eq('status', 'pending').single();

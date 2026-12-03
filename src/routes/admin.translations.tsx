@@ -36,7 +36,7 @@ function TranslationWorkspace(): React.ReactNode {
     if (filter === 'unapproved') { query = query.or(`translations->${lang}->>approved.is.null,translations->${lang}->>approved.eq.false`); }
     const { data, error, count } = await query;
     if (error !== null) { throw new Error(error.message); }
-    return { rows: data.map((row) => ({ ...row, tr: translationsSchema.parse(row.translations) })), total: count ?? 0 };
+    return { rows: data.map((row) => ({ id: row.id, title: row.title, brand: row.brand, model: row.model, tr: translationsSchema.parse(row.translations) })), total: count ?? 0 };
   } });
   const refresh = async (): Promise<void> => { await client.invalidateQueries({ queryKey: ['admin'] }); };
   const saveCell = useMutation({ mutationFn: async ({ id, tr }: Readonly<{ id: string; tr: Translations }>) => {
@@ -45,14 +45,12 @@ function TranslationWorkspace(): React.ReactNode {
     const { data: auth } = await supabase.auth.getUser();
     await supabase.from('field_ownership').upsert({ product_id: id, field: 'translations', owner: 'manual', locked: true, source: 'administrator', updated_by: auth.user?.id ?? null, updated_at: new Date().toISOString() }, { onConflict: 'product_id,field' });
   }, onSettled: refresh });
-  const aiTranslate = useMutation({ mutationFn: async () => translate({ data: { ids: [...selected].slice(0, 20), locales: [lang] } }), onSuccess: async () => { setSelected(new Set()); await refresh(); } });
+  const aiTranslate = useMutation({ mutationFn: () => translate({ data: { ids: [...selected].slice(0, 20), locales: [lang] } }), onSuccess: async () => { setSelected(new Set()); await refresh(); } });
   const approve = useMutation({ mutationFn: async (approved: boolean) => {
-    for (const row of rows.data?.rows ?? []) {
-      if (!selected.has(row.id) || row.tr[lang].title.trim() === '') { continue; }
-      const tr = { ...row.tr, [lang]: { ...row.tr[lang], approved } };
-      const { error } = await supabase.from('products').update({ translations: tr, updated_at: new Date().toISOString() }).eq('id', row.id);
-      if (error !== null) { throw new Error(error.message); }
-    }
+    const targets = (rows.data?.rows ?? []).filter((row) => selected.has(row.id) && row.tr[lang].title.trim() !== '');
+    const results = await Promise.all(targets.map(async (row) => { const result = await supabase.from('products').update({ translations: { ...row.tr, [lang]: { ...row.tr[lang], approved } }, updated_at: new Date().toISOString() }).eq('id', row.id); return result; }));
+    const failed = results.find((result) => result.error !== null);
+    if (failed?.error) { throw new Error(failed.error.message); }
   }, onSuccess: async () => { setSelected(new Set()); await refresh(); } });
   const list = rows.data?.rows ?? [];
   const total = rows.data?.total ?? 0;

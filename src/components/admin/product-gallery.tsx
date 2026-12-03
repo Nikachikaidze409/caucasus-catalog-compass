@@ -21,7 +21,8 @@ export function ProductGallery({ productId, legacyUrl, title }: Readonly<{ produ
     const existing = images.data?.length ?? 0;
     if (existing + files.length > maxImages) { throw new Error(t('A product can have at most {n} images', { n: maxImages })); }
     const { data: auth } = await supabase.auth.getUser();
-    for (const [index, file] of files.entries()) {
+    await files.reduce<Promise<void>>(async (previous, file, index) => {
+      await previous;
       if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) { throw new Error(t('Only JPEG, PNG or WebP images can be uploaded')); }
       const full = await resizeImage(file, 1600);
       const thumb = await resizeImage(file, 480, 0.8);
@@ -32,7 +33,7 @@ export function ProductGallery({ productId, legacyUrl, title }: Readonly<{ produ
       if (b.error !== null) { throw new Error(b.error.message); }
       const row = await supabase.from('product_images').insert({ product_id: productId, storage_path: `${base}.webp`, thumb_path: `${base}-thumb.webp`, width: full.width, height: full.height, position: existing + index, source: 'upload', created_by: auth.user?.id ?? null });
       if (row.error !== null) { throw new Error(row.error.message); }
-    }
+    }, Promise.resolve());
   }, onSettled: refresh });
   const makePrimary = useMutation({ mutationFn: async (id: string) => { const { error } = await supabase.rpc('set_primary_product_image', { _image: id }); if (error !== null) { throw new Error(error.message); } }, onSettled: refresh });
   const move = useMutation({ mutationFn: async ({ index, delta }: Readonly<{ index: number; delta: number }>) => {

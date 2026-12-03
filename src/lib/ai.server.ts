@@ -1,8 +1,9 @@
 import { GatewayError, streamResponse } from '@lovable.dev/ai-gateway';
 import type { z } from 'zod';
+import type { Json } from '@/integrations/supabase/types';
 
 // Streams a structured JSON answer from the default text model and validates it.
-export async function aiJson<T>(instructions: string, input: string, name: string, jsonSchema: Record<string, unknown>, schema: z.ZodType<T>): Promise<T> {
+export async function aiJson<T>(instructions: string, input: string, name: string, jsonSchema: Readonly<Record<string, Json>>, schema: z.ZodType<T>): Promise<T> {
   let text = '';
   try {
     const stream = await streamResponse({
@@ -16,9 +17,9 @@ export async function aiJson<T>(instructions: string, input: string, name: strin
     }
   } catch (error) {
     if (error instanceof GatewayError) {
-      if (error.code === 'payment_required') { throw new Error('AI credits are exhausted. Add credits and try again.'); }
-      if (error.code === 'rate_limited') { throw new Error('The AI service is busy. Try again in a minute.'); }
-      throw new Error('The AI service could not complete the request.');
+      if (error.code === 'payment_required') { throw new Error('AI credits are exhausted. Add credits and try again.', { cause: error }); }
+      if (error.code === 'rate_limited') { throw new Error('The AI service is busy. Try again in a minute.', { cause: error }); }
+      throw new Error('The AI service could not complete the request.', { cause: error });
     }
     throw error;
   }
@@ -40,6 +41,6 @@ export async function readSupplierPage(rawUrl: string): Promise<PageContent | nu
   const images = new Set<string>();
   for (const match of html.matchAll(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/giu)) { const src = match[1]; if (src !== undefined) { images.add(new URL(src, url).href); } }
   for (const match of html.matchAll(/<img[^>]+(?:data-src|src)=["']([^"']+\.(?:jpe?g|png|webp)(?:\?[^"']*)?)["']/giu)) { const src = match[1]; if (src !== undefined && images.size < 24) { images.add(new URL(src, url).href); } }
-  const text = html.replaceAll(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<noscript[\s\S]*?<\/noscript>/giu, ' ').replaceAll(/<[^>]+>/gu, ' ').replaceAll(/&nbsp;/gu, ' ').replaceAll(/&amp;/gu, '&').replaceAll(/\s+/gu, ' ').trim().slice(0, 18_000);
+  const text = html.replaceAll(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<noscript[\s\S]*?<\/noscript>/giu, ' ').replaceAll(/<[^>]+>/gu, ' ').replaceAll('&nbsp;', ' ').replaceAll('&amp;', '&').replaceAll(/\s+/gu, ' ').trim().slice(0, 18_000);
   return { url: url.href, text, images: [...images] };
 }

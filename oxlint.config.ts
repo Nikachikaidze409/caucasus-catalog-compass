@@ -164,6 +164,8 @@ export default {
     "src/routes/lovable/email/**",
     "src/routes/email/unsubscribe.ts",
     "src/lib/email-templates/**",
+    // AI Gateway model declarations, rewritten by `ai-gateway generate`.
+    "src/generated/ai-gateway/**",
     // Companion apps and editor views are separate packages.
     "expo/**",
     "mobile/**",

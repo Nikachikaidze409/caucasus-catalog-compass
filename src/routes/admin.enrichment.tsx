@@ -32,8 +32,8 @@ function Enrichment(): React.ReactNode {
     return data;
   } });
   const refresh = async (): Promise<void> => { await client.invalidateQueries({ queryKey: ['admin'] }); };
-  const run = useMutation({ mutationFn: async (productId: string) => enrich({ data: { productId } }), onSettled: refresh });
-  const choose = useMutation({ mutationFn: async (input: Readonly<{ id: string; approve: boolean }>) => decide({ data: { ...input } }), onSettled: refresh });
+  const run = useMutation({ mutationFn: (productId: string) => enrich({ data: { productId } }), onSettled: refresh });
+  const choose = useMutation({ mutationFn: (input: Readonly<{ id: string; approve: boolean }>) => decide({ data: { ...input } }), onSettled: refresh });
   const failure = run.error ?? choose.error;
   return (
     <>
