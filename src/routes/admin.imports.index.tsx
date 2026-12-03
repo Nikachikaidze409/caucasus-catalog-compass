@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAdminI18n } from '@/components/admin/admin-i18n';
 import { PageHeader, Panel, buttonClass, inputClass } from '@/components/admin/admin-shell';
@@ -22,6 +22,7 @@ function NewImport(): React.ReactNode {
   const [mapping, setMapping] = useState<ColumnMapping>({});
   const [templateNote, setTemplateNote] = useState('');
   const [progress, setProgress] = useState('');
+  const stagingToken = useRef('');
   const suppliers = useQuery({ queryKey: ['admin', 'suppliers'], queryFn: async () => { const { data, error } = await supabase.from('suppliers').select('*').order('legal_name'); if (error !== null) { throw new Error(error.message); } return data; } });
   const supplier = suppliers.data?.find((row) => row.id === supplierId);
   const headers = useMemo(() => [...new Set(sheets.filter((sheet) => included[sheet.name] === true).flatMap((sheet) => sheet.headers))], [sheets, included]);
@@ -47,14 +48,15 @@ function NewImport(): React.ReactNode {
     setTemplateNote(note);
   }
 
-  const stageRows = async (jobId: string, active: typeof sheets): Promise<void> => {
+  const stageRows = async (jobId: string, active: typeof sheets, token: string): Promise<void> => {
     if (supplier === undefined) { return; }
-    const rows = active.flatMap((sheet) => sheet.rows.map((row) => { const normalized = normalizeRow(row, mapping, supplier.default_currency); return { job_id: jobId, sheet: sheet.name, row_number: row.row, raw: row.cells, hyperlinks: row.links, incoming: normalized.incoming, proposed: normalized.incoming, errors: normalized.errors, match_key: normalized.key }; }));
+    const rows = active.flatMap((sheet) => sheet.rows.map((row) => { const normalized = normalizeRow(row, mapping, supplier.default_currency); return { sheet: sheet.name, row_number: row.row, raw: row.cells, hyperlinks: row.links, incoming: normalized.incoming, proposed: normalized.incoming, errors: normalized.errors, match_key: normalized.key }; }));
     const chunks = Array.from({ length: Math.ceil(rows.length / 500) }, (_, index) => rows.slice(index * 500, index * 500 + 500));
     await chunks.reduce<Promise<void>>(async (previous, chunk, index) => {
       await previous;
       setProgress(t('Staging {n} rows', { n: `${num(Math.min(rows.length, (index + 1) * 500))} / ${num(rows.length)}` }));
-      const result = await supabase.from('supplier_import_rows').insert(chunk);
+      let result = await supabase.rpc('stage_import_rows', { _job: jobId, _token: token, _rows: chunk });
+      if (result.error !== null) { result = await supabase.rpc('stage_import_rows', { _job: jobId, _token: token, _rows: chunk }); }
       if (result.error !== null) { throw new Error(t('The upload was interrupted. Upload the same file again to resume.')); }
     }, Promise.resolve());
     setProgress(t('Comparing with existing supplier and CET products'));
@@ -67,17 +69,17 @@ function NewImport(): React.ReactNode {
       const fields = Object.values(mapping);
       if (!fields.includes('brand') || !fields.includes('model') || !fields.includes('purchase_price')) { throw new Error(t('Map at least Brand, Model and Purchase price')); }
       const key = `${supplier.id}:${await sha256(file.buffer)}`;
+      if (stagingToken.current === '') { stagingToken.current = crypto.randomUUID(); }
+      const token = stagingToken.current;
       const existing = await supabase.from('supplier_import_jobs').select('id,status').eq('idempotency_key', key).maybeSingle();
       if (existing.data !== null && existing.data.status !== 'staging') { return existing.data.id; }
       const active = sheets.filter((sheet) => included[sheet.name] === true);
       const total = active.reduce((sum, sheet) => sum + sheet.rows.length, 0);
       if (existing.data !== null) {
-        // Interrupted upload of this exact file: discard the partial rows and stage it again.
         setProgress(t('Resuming an interrupted import'));
-        const cleared = await supabase.from('supplier_import_rows').delete().eq('job_id', existing.data.id);
-        if (cleared.error !== null) { throw new Error(cleared.error.message); }
-        await supabase.from('supplier_import_jobs').update({ total_rows: total, sheets_count: active.length }).eq('id', existing.data.id);
-        await stageRows(existing.data.id, active);
+        const begun = await supabase.rpc('begin_import_staging', { _job: existing.data.id, _token: token, _total: total, _sheets: active.length });
+        if (begun.error !== null) { throw new Error(begun.error.message); }
+        await stageRows(existing.data.id, active, token);
         return existing.data.id;
       }
       const signature = headerSignature(headers);
@@ -90,10 +92,12 @@ function NewImport(): React.ReactNode {
       }
       const job = await supabase.from('supplier_import_jobs').insert({ supplier_id: supplier.id, template_id: templateId, filename: file.name, idempotency_key: key, sheets_count: active.length, total_rows: total }).select('id').single();
       if (job.error !== null) { throw new Error(job.error.message); }
-      await stageRows(job.data.id, active);
+      const begun = await supabase.rpc('begin_import_staging', { _job: job.data.id, _token: token, _total: total, _sheets: active.length });
+      if (begun.error !== null) { throw new Error(begun.error.message); }
+      await stageRows(job.data.id, active, token);
       return job.data.id;
     },
-    onSuccess: (jobId) => { void navigate({ to: '/admin/imports/$jobId', params: { jobId } }); },
+    onSuccess: (jobId) => { stagingToken.current = ''; void navigate({ to: '/admin/imports/$jobId', params: { jobId } }); },
   });
 
   return (
@@ -101,7 +105,7 @@ function NewImport(): React.ReactNode {
       <PageHeader title={t('New product import')} description={t('Upload a supplier file. Nothing reaches the storefront until you approve it in the review workspace.')} />
       <Panel className="mb-4">
         <div className="grid gap-3 sm:grid-cols-2">
-          <label className="grid gap-1 text-xs font-medium text-slate-600">{t('Supplier')}<select className={inputClass} value={supplierId} onChange={(event) => { setSupplierId(event.target.value); setSheets([]); setFile(null); }}><option value="">{t('Choose supplier…')}</option>{suppliers.data?.flatMap((row) => (row.active ? [<option key={row.id} value={row.id}>{row.legal_name}</option>] : []))}</select></label>
+          <label className="grid gap-1 text-xs font-medium text-slate-600">{t('Supplier')}<select className={inputClass} value={supplierId} onChange={(event) => { stagingToken.current = ''; setSupplierId(event.target.value); setSheets([]); setFile(null); }}><option value="">{t('Choose supplier…')}</option>{suppliers.data?.flatMap((row) => (row.active ? [<option key={row.id} value={row.id}>{row.legal_name}</option>] : []))}</select></label>
           <label className="grid gap-1 text-xs font-medium text-slate-600">{t('File (XLSX, XLS or CSV)')}<input type="file" accept=".xlsx,.xls,.csv" disabled={supplierId === ''} className="text-sm" onChange={(event) => { const selected = event.target.files?.[0]; if (selected !== undefined) { void loadFile(selected); } }} /></label>
         </div>
         <p className="mt-3 text-xs text-slate-500">{t('Secret key / API import: coming soon. It will be enabled once the supplier provides its API documentation and will use this same review pipeline.')}</p>

@@ -42,6 +42,8 @@ import { Route as AdminPlannedSectionRouteImport } from './routes/admin.planned.
 import { Route as AdminProductsIndexRouteImport } from './routes/admin.products.index'
 import { Route as AdminProductsProductIdRouteImport } from './routes/admin.products.$productId'
 import { Route as ApiPublicImagesImageIdRouteImport } from './routes/api/public/images/$imageId'
+import { Route as ApiPublicImagesAcquireRouteImport } from './routes/api/public/images/acquire'
+import { Route as ApiPublicJobsProcessAiRouteImport } from './routes/api/public/jobs/process-ai'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -208,6 +210,16 @@ const ApiPublicImagesImageIdRoute = ApiPublicImagesImageIdRouteImport.update({
   path: '/api/public/images/$imageId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicImagesAcquireRoute = ApiPublicImagesAcquireRouteImport.update({
+  id: '/api/public/images/acquire',
+  path: '/api/public/images/acquire',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicJobsProcessAiRoute = ApiPublicJobsProcessAiRouteImport.update({
+  id: '/api/public/jobs/process-ai',
+  path: '/api/public/jobs/process-ai',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -242,6 +254,8 @@ export interface FileRoutesByFullPath {
   '/admin/imports/': typeof AdminImportsIndexRoute
   '/admin/products/': typeof AdminProductsIndexRoute
   '/api/public/images/$imageId': typeof ApiPublicImagesImageIdRoute
+  '/api/public/images/acquire': typeof ApiPublicImagesAcquireRoute
+  '/api/public/jobs/process-ai': typeof ApiPublicJobsProcessAiRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -273,6 +287,8 @@ export interface FileRoutesByTo {
   '/admin/imports': typeof AdminImportsIndexRoute
   '/admin/products': typeof AdminProductsIndexRoute
   '/api/public/images/$imageId': typeof ApiPublicImagesImageIdRoute
+  '/api/public/images/acquire': typeof ApiPublicImagesAcquireRoute
+  '/api/public/jobs/process-ai': typeof ApiPublicJobsProcessAiRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -309,6 +325,8 @@ export interface FileRoutesById {
   '/admin/imports/': typeof AdminImportsIndexRoute
   '/admin/products/': typeof AdminProductsIndexRoute
   '/api/public/images/$imageId': typeof ApiPublicImagesImageIdRoute
+  '/api/public/images/acquire': typeof ApiPublicImagesAcquireRoute
+  '/api/public/jobs/process-ai': typeof ApiPublicJobsProcessAiRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -345,6 +363,8 @@ export interface FileRouteTypes {
     | '/admin/imports/'
     | '/admin/products/'
     | '/api/public/images/$imageId'
+    | '/api/public/images/acquire'
+    | '/api/public/jobs/process-ai'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -376,6 +396,8 @@ export interface FileRouteTypes {
     | '/admin/imports'
     | '/admin/products'
     | '/api/public/images/$imageId'
+    | '/api/public/images/acquire'
+    | '/api/public/jobs/process-ai'
   id:
     | '__root__'
     | '/'
@@ -411,6 +433,8 @@ export interface FileRouteTypes {
     | '/admin/imports/'
     | '/admin/products/'
     | '/api/public/images/$imageId'
+    | '/api/public/images/acquire'
+    | '/api/public/jobs/process-ai'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -421,6 +445,8 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   ApiPublicImagesImageIdRoute: typeof ApiPublicImagesImageIdRoute
+  ApiPublicImagesAcquireRoute: typeof ApiPublicImagesAcquireRoute
+  ApiPublicJobsProcessAiRoute: typeof ApiPublicJobsProcessAiRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -656,6 +682,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicImagesImageIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/images/acquire': {
+      id: '/api/public/images/acquire'
+      path: '/api/public/images/acquire'
+      fullPath: '/api/public/images/acquire'
+      preLoaderRoute: typeof ApiPublicImagesAcquireRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/jobs/process-ai': {
+      id: '/api/public/jobs/process-ai'
+      path: '/api/public/jobs/process-ai'
+      fullPath: '/api/public/jobs/process-ai'
+      preLoaderRoute: typeof ApiPublicJobsProcessAiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -755,6 +795,8 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   ApiPublicImagesImageIdRoute: ApiPublicImagesImageIdRoute,
+  ApiPublicImagesAcquireRoute: ApiPublicImagesAcquireRoute,
+  ApiPublicJobsProcessAiRoute: ApiPublicJobsProcessAiRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

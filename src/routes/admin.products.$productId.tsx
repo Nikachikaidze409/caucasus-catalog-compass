@@ -16,7 +16,6 @@ export const Route = createFileRoute('/admin/products/$productId')({ head: () =>
 
 interface Draft { title: string; specs: string; category_id: string; retail_price: string; promo_price: string; corporate_price: string; additional_costs: string; preferred_supplier_id: string; image_url: string; translations: Translations }
 const locales: ReadonlyArray<readonly ['ka' | 'en' | 'ru', AdminKey]> = [['ka', 'Georgian'], ['en', 'English'], ['ru', 'Russian']];
-const lockable: ReadonlyArray<readonly [keyof Draft, string]> = [['title', 'title'], ['specs', 'specs'], ['category_id', 'category'], ['retail_price', 'retail_price'], ['promo_price', 'promo_price'], ['translations', 'translations']];
 function toDraft(p: Readonly<Tables<'products'>>): Draft { return { title: p.title, specs: p.specs, category_id: p.category_id ?? '', retail_price: p.retail_price === null ? '' : String(p.retail_price), promo_price: p.promo_price === null ? '' : String(p.promo_price), corporate_price: p.corporate_price === null ? '' : String(p.corporate_price), additional_costs: String(p.additional_costs), preferred_supplier_id: p.preferred_supplier_id ?? '', image_url: p.image_url, translations: translationsSchema.parse(p.translations) }; }
 function parseNumber(value: string): number | null { return value.trim() === '' ? null : Number(value); }
 
@@ -40,15 +39,11 @@ function ProductEditor(): React.ReactNode {
   const save = useMutation({ mutationFn: async () => {
     const p = product.data;
     if (draft === null || p === undefined) { return; }
-    const update = { title: draft.title.trim(), specs: draft.specs, category_id: draft.category_id === '' ? null : draft.category_id, retail_price: parseNumber(draft.retail_price), promo_price: parseNumber(draft.promo_price), corporate_price: parseNumber(draft.corporate_price), additional_costs: parseNumber(draft.additional_costs) ?? 0, preferred_supplier_id: draft.preferred_supplier_id === '' ? null : draft.preferred_supplier_id, translations: draft.translations, updated_at: new Date().toISOString() };
+    const update = { title: draft.title.trim(), specs: draft.specs, category_id: draft.category_id === '' ? null : draft.category_id, retail_price: parseNumber(draft.retail_price), promo_price: parseNumber(draft.promo_price), corporate_price: parseNumber(draft.corporate_price), additional_costs: parseNumber(draft.additional_costs) ?? 0, preferred_supplier_id: draft.preferred_supplier_id === '' ? null : draft.preferred_supplier_id, translations: draft.translations };
     if (update.title === '') { throw new Error(t('Title is required')); }
     if (update.retail_price !== null && update.retail_price <= 0) { throw new Error(t('Selling price must be positive')); }
-    const { error } = await supabase.from('products').update(update).eq('id', productId);
+    const { error } = await supabase.rpc('save_product', { _product: productId, _expected_updated_at: p.updated_at, _data: update });
     if (error !== null) { throw new Error(error.message); }
-    const before = toDraft(p);
-    const { data: auth } = await supabase.auth.getUser();
-    const changed = lockable.flatMap(([key, field]) => (JSON.stringify(before[key]) === JSON.stringify(draft[key]) ? [] : [{ product_id: productId, field, owner: 'manual', locked: true, source: 'administrator', updated_by: auth.user?.id ?? null, updated_at: new Date().toISOString() }]));
-    if (changed.length > 0) { const result = await supabase.from('field_ownership').upsert(changed, { onConflict: 'product_id,field' }); if (result.error !== null) { throw new Error(result.error.message); } }
   }, onSuccess: invalidate });
   const unlock = useMutation({ mutationFn: async (id: string) => { const { error } = await supabase.from('field_ownership').update({ locked: false, owner: 'supplier' }).eq('id', id); if (error !== null) { throw new Error(error.message); } }, onSuccess: invalidate });
   const publish = useMutation({ mutationFn: async (on: boolean) => { const { error } = on ? await supabase.rpc('publish_master_product', { _product: productId }) : await supabase.rpc('unpublish_master_product', { _product: productId }); if (error !== null) { throw new Error(error.message); } }, onSuccess: invalidate });

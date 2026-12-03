@@ -83,6 +83,185 @@ export type Database = {
         }
         Relationships: []
       }
+      ai_job_item_results: {
+        Row: {
+          created_at: string
+          input_tokens: number
+          item_id: string
+          locale: string
+          output_tokens: number
+          value: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          input_tokens?: number
+          item_id: string
+          locale?: string
+          output_tokens?: number
+          value?: NonNullable<Json>
+        }
+        Update: {
+          created_at?: string
+          input_tokens?: number
+          item_id?: string
+          locale?: string
+          output_tokens?: number
+          value?: NonNullable<Json>
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_job_item_results_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "ai_job_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ai_job_items: {
+        Row: {
+          attempts: number
+          completed_at: string | null
+          created_at: string
+          error: string | null
+          id: string
+          input_tokens: number
+          job_id: string
+          output_tokens: number
+          product_id: string
+          result: NonNullable<Json>
+          started_at: string | null
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          completed_at?: string | null
+          created_at?: string
+          error?: string | null
+          id?: string
+          input_tokens?: number
+          job_id: string
+          output_tokens?: number
+          product_id: string
+          result?: NonNullable<Json>
+          started_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          attempts?: number
+          completed_at?: string | null
+          created_at?: string
+          error?: string | null
+          id?: string
+          input_tokens?: number
+          job_id?: string
+          output_tokens?: number
+          product_id?: string
+          result?: NonNullable<Json>
+          started_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_job_items_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "ai_jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_job_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ai_jobs: {
+        Row: {
+          actual_credits: number
+          actual_input_tokens: number
+          actual_output_tokens: number
+          approved_at: string
+          approved_by: string
+          cancel_requested: boolean
+          created_at: string
+          created_by: string
+          estimated_credits: number
+          estimated_input_tokens: number
+          estimated_output_tokens: number
+          finished_at: string | null
+          id: string
+          kind: string
+          lease_expires_at: string | null
+          lease_token: string | null
+          pause_reason: string | null
+          resume_at: string | null
+          selected_count: number
+          started_at: string | null
+          status: string
+          target_locales: NonNullable<Json>
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          actual_credits?: number
+          actual_input_tokens?: number
+          actual_output_tokens?: number
+          approved_at?: string
+          approved_by?: string
+          cancel_requested?: boolean
+          created_at?: string
+          created_by?: string
+          estimated_credits?: number
+          estimated_input_tokens?: number
+          estimated_output_tokens?: number
+          finished_at?: string | null
+          id?: string
+          kind: string
+          lease_expires_at?: string | null
+          lease_token?: string | null
+          pause_reason?: string | null
+          resume_at?: string | null
+          selected_count: number
+          started_at?: string | null
+          status?: string
+          target_locales?: NonNullable<Json>
+          updated_at?: string
+        }
+        Update: {
+          actual_credits?: number
+          actual_input_tokens?: number
+          actual_output_tokens?: number
+          approved_at?: string
+          approved_by?: string
+          cancel_requested?: boolean
+          created_at?: string
+          created_by?: string
+          estimated_credits?: number
+          estimated_input_tokens?: number
+          estimated_output_tokens?: number
+          finished_at?: string | null
+          id?: string
+          kind?: string
+          lease_expires_at?: string | null
+          lease_token?: string | null
+          pause_reason?: string | null
+          resume_at?: string | null
+          selected_count?: number
+          started_at?: string | null
+          status?: string
+          target_locales?: NonNullable<Json>
+          updated_at?: string
+        }
+        Relationships: []
+      }
       brands: {
         Row: {
           id: string
@@ -145,6 +324,7 @@ export type Database = {
           decided_at: string | null
           decided_by: string | null
           id: string
+          job_id: string | null
           kind: string
           locale: string
           needs_review: boolean
@@ -160,6 +340,7 @@ export type Database = {
           decided_at?: string | null
           decided_by?: string | null
           id?: string
+          job_id?: string | null
           kind: string
           locale?: string
           needs_review?: boolean
@@ -174,6 +355,7 @@ export type Database = {
           decided_at?: string | null
           decided_by?: string | null
           id?: string
+          job_id?: string | null
           kind?: string
           locale?: string
           needs_review?: boolean
@@ -183,6 +365,13 @@ export type Database = {
           value?: NonNullable<Json>
         }
         Relationships: [
+          {
+            foreignKeyName: "enrichment_suggestions_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "ai_jobs"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "enrichment_suggestions_product_id_fkey"
             columns: ["product_id"]
@@ -236,6 +425,7 @@ export type Database = {
       }
       pricing_proposals: {
         Row: {
+          cost_snapshot: NonNullable<Json>
           created_at: string
           current_price: number | null
           decided_at: string | null
@@ -243,13 +433,19 @@ export type Database = {
           id: string
           manual_override: boolean
           product_id: string
+          product_updated_at: string | null
           proposed_price: number
           rule_id: string | null
+          rule_snapshot: NonNullable<Json>
+          rule_updated_at: string | null
           status: string
+          supplier_product_id: string | null
+          supplier_product_updated_at: string | null
           total_cost: number
         }
         ComputedFields: never
         Insert: {
+          cost_snapshot?: NonNullable<Json>
           created_at?: string
           current_price?: number | null
           decided_at?: string | null
@@ -257,12 +453,18 @@ export type Database = {
           id?: string
           manual_override?: boolean
           product_id: string
+          product_updated_at?: string | null
           proposed_price: number
           rule_id?: string | null
+          rule_snapshot?: NonNullable<Json>
+          rule_updated_at?: string | null
           status?: string
+          supplier_product_id?: string | null
+          supplier_product_updated_at?: string | null
           total_cost: number
         }
         Update: {
+          cost_snapshot?: NonNullable<Json>
           created_at?: string
           current_price?: number | null
           decided_at?: string | null
@@ -270,9 +472,14 @@ export type Database = {
           id?: string
           manual_override?: boolean
           product_id?: string
+          product_updated_at?: string | null
           proposed_price?: number
           rule_id?: string | null
+          rule_snapshot?: NonNullable<Json>
+          rule_updated_at?: string | null
           status?: string
+          supplier_product_id?: string | null
+          supplier_product_updated_at?: string | null
           total_cost?: number
         }
         Relationships: [
@@ -290,6 +497,13 @@ export type Database = {
             referencedRelation: "pricing_rules"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "pricing_proposals_supplier_product_id_fkey"
+            columns: ["supplier_product_id"]
+            isOneToOne: false
+            referencedRelation: "supplier_products"
+            referencedColumns: ["id"]
+          },
         ]
       }
       pricing_rules: {
@@ -298,6 +512,7 @@ export type Database = {
           created_at: string
           created_by: string | null
           id: string
+          include_subcategories: boolean
           max_cost: number | null
           method: string
           min_cost: number | null
@@ -315,6 +530,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           id?: string
+          include_subcategories?: boolean
           max_cost?: number | null
           method: string
           min_cost?: number | null
@@ -331,6 +547,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           id?: string
+          include_subcategories?: boolean
           max_cost?: number | null
           method?: string
           min_cost?: number | null
@@ -644,6 +861,7 @@ export type Database = {
           master_product_id: string | null
           rolled_back_at: string | null
           supplier_product_id: string | null
+          supplier_updated_at: string | null
         }
         ComputedFields: never
         Insert: {
@@ -656,6 +874,7 @@ export type Database = {
           master_product_id?: string | null
           rolled_back_at?: string | null
           supplier_product_id?: string | null
+          supplier_updated_at?: string | null
         }
         Update: {
           action?: string
@@ -667,6 +886,7 @@ export type Database = {
           master_product_id?: string | null
           rolled_back_at?: string | null
           supplier_product_id?: string | null
+          supplier_updated_at?: string | null
         }
         Relationships: [
           {
@@ -689,6 +909,8 @@ export type Database = {
           idempotency_key: string
           sheets_count: number
           staged_rows: number
+          staging_expires_at: string | null
+          staging_token: string | null
           status: string
           summary: NonNullable<Json>
           supplier_id: string
@@ -706,6 +928,8 @@ export type Database = {
           idempotency_key: string
           sheets_count?: number
           staged_rows?: number
+          staging_expires_at?: string | null
+          staging_token?: string | null
           status?: string
           summary?: NonNullable<Json>
           supplier_id: string
@@ -722,6 +946,8 @@ export type Database = {
           idempotency_key?: string
           sheets_count?: number
           staged_rows?: number
+          staging_expires_at?: string | null
+          staging_token?: string | null
           status?: string
           summary?: NonNullable<Json>
           supplier_id?: string
@@ -745,6 +971,54 @@ export type Database = {
           },
         ]
       }
+      supplier_import_row_corrections: {
+        Row: {
+          after: NonNullable<Json>
+          before: NonNullable<Json>
+          created_at: string
+          created_by: string | null
+          errors: NonNullable<Json>
+          id: string
+          job_id: string
+          row_id: string
+          row_number: number | null
+          sheet: string
+        }
+        ComputedFields: never
+        Insert: {
+          after: NonNullable<Json>
+          before: NonNullable<Json>
+          created_at?: string
+          created_by?: string | null
+          errors?: NonNullable<Json>
+          id?: string
+          job_id: string
+          row_id: string
+          row_number?: number | null
+          sheet: string
+        }
+        Update: {
+          after?: NonNullable<Json>
+          before?: NonNullable<Json>
+          created_at?: string
+          created_by?: string | null
+          errors?: NonNullable<Json>
+          id?: string
+          job_id?: string
+          row_id?: string
+          row_number?: number | null
+          sheet?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "supplier_import_row_corrections_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "supplier_import_jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       supplier_import_rows: {
         Row: {
           baseline_updated_at: string | null
@@ -763,7 +1037,9 @@ export type Database = {
           raw: NonNullable<Json>
           row_number: number | null
           sheet: string
+          stage_key: string
           supplier_product_id: string | null
+          updated_at: string
         }
         ComputedFields: never
         Insert: {
@@ -783,7 +1059,9 @@ export type Database = {
           raw?: NonNullable<Json>
           row_number?: number | null
           sheet?: string
+          stage_key?: string
           supplier_product_id?: string | null
+          updated_at?: string
         }
         Update: {
           baseline_updated_at?: string | null
@@ -802,7 +1080,9 @@ export type Database = {
           raw?: NonNullable<Json>
           row_number?: number | null
           sheet?: string
+          stage_key?: string
           supplier_product_id?: string | null
+          updated_at?: string
         }
         Relationships: [
           {
@@ -1076,15 +1356,91 @@ export type Database = {
     }
     Functions: {
       admin_dashboard_stats: { Args: Record<PropertyKey, never>; Returns: Json }
+      ai_job_totals: { Args: { _job: string }; Returns: undefined }
+      apply_ai_translation: {
+        Args: {
+          _description: string
+          _locale: string
+          _product: string
+          _title: string
+        }
+        Returns: Json
+      }
+      approve_enrichment_image: {
+        Args: {
+          _height: number
+          _source_url: string
+          _storage_path: string
+          _suggestion: string
+          _thumb_path: string
+          _width: number
+        }
+        Returns: Json
+      }
+      begin_import_staging: {
+        Args: { _job: string; _sheets: number; _token: string; _total: number }
+        Returns: Json
+      }
       calculate_pricing_proposals: {
         Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      claim_ai_job_batch: {
+        Args: { _limit?: number; _worker: string }
         Returns: Json
       }
       classify_import_job: { Args: { _job: string }; Returns: Json }
       classify_import_job_base: { Args: { _job: string }; Returns: Json }
       commit_supplier_import: { Args: { _job: string }; Returns: Json }
+      complete_ai_enrichment_item: {
+        Args: {
+          _input_tokens: number
+          _item: string
+          _output_tokens: number
+          _result: Json
+          _worker: string
+        }
+        Returns: Json
+      }
+      complete_ai_job_item: {
+        Args: { _item: string; _result?: Json; _worker: string }
+        Returns: Json
+      }
+      control_ai_job: { Args: { _action: string; _job: string }; Returns: Json }
+      correct_import_row: {
+        Args: { _expected_updated_at: string; _proposed: Json; _row: string }
+        Returns: Json
+      }
+      create_ai_job: {
+        Args: {
+          _estimated_credits: number
+          _estimated_input: number
+          _estimated_output: number
+          _kind: string
+          _product_ids: string[]
+          _target_locales: Json
+        }
+        Returns: Json
+      }
+      decide_enrichment_suggestion: {
+        Args: { _approve: boolean; _suggestion: string }
+        Returns: Json
+      }
+      decide_import_rows: {
+        Args: {
+          _decision: string
+          _filter?: string
+          _ids: string[]
+          _job: string
+        }
+        Returns: Json
+      }
       decide_pricing_proposals: {
         Args: { _approve: boolean; _ids: string[] }
+        Returns: Json
+      }
+      fail_ai_job_item: {
+        Args: { _error: string; _item: string; _worker: string }
         Returns: Json
       }
       has_role: {
@@ -1094,6 +1450,19 @@ export type Database = {
         }
         Returns: boolean
       }
+      pause_ai_job: {
+        Args: {
+          _job: string
+          _reason: string
+          _resume_at?: string
+          _worker: string
+        }
+        Returns: Json
+      }
+      pricing_profitability_summary: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       product_image_url: { Args: { _id: string }; Returns: string }
       publish_master_product: { Args: { _product: string }; Returns: string }
       published_image_paths: {
@@ -1102,6 +1471,18 @@ export type Database = {
           storage_path: string
           thumb_path: string
         }[]
+      }
+      record_ai_translation: {
+        Args: {
+          _description: string
+          _input_tokens: number
+          _item: string
+          _locale: string
+          _output_tokens: number
+          _title: string
+          _worker: string
+        }
+        Returns: Json
       }
       reorder_product_images: {
         Args: { _ids: string[]; _product: string }
@@ -1117,6 +1498,41 @@ export type Database = {
           _value: number
         }
         Returns: number
+      }
+      save_pricing_rule: {
+        Args: {
+          _active: boolean
+          _expected_updated_at: string
+          _include_subcategories: boolean
+          _max_cost: number
+          _method: string
+          _min_cost: number
+          _name: string
+          _priority: number
+          _rounding: string
+          _rule_id: string
+          _scope: string
+          _scope_value: string
+          _value: number
+        }
+        Returns: Json
+      }
+      save_pricing_rule_v2: {
+        Args: { _expected_updated_at: string; _rule: Json; _rule_id: string }
+        Returns: Json
+      }
+      save_product: {
+        Args: { _data: Json; _expected_updated_at: string; _product: string }
+        Returns: Json
+      }
+      save_product_translations: {
+        Args: {
+          _expected_updated_at: string
+          _lock?: boolean
+          _product: string
+          _translations: Json
+        }
+        Returns: Json
       }
       search_catalog: {
         Args: {
@@ -1138,6 +1554,10 @@ export type Database = {
       set_primary_product_image: {
         Args: { _image: string }
         Returns: undefined
+      }
+      stage_import_rows: {
+        Args: { _job: string; _rows: Json; _token: string }
+        Returns: Json
       }
       sync_product_primary_image: {
         Args: { _product: string }

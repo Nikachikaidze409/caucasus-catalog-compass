@@ -120,6 +120,48 @@
       "when": 1796304870148,
       "tag": "0016_retain_published_images_and_complete_imports",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796308283649,
+      "tag": "0017_import_diagnostics_and_staging_locks",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796308365452,
+      "tag": "0018_complete_pricing_and_approval_versions",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796308451099,
+      "tag": "0019_product_concurrency_and_safe_rollback",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796308634069,
+      "tag": "0020_durable_ai_jobs",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796308864400,
+      "tag": "0021_pricing_rule_json_and_import_bulk_decisions",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1796308948260,
+      "tag": "0022_ai_usage_and_acquired_image_constraints",
+      "breakpoints": true
     }
   ]
 }

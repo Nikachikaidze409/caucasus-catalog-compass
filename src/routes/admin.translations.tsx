@@ -11,6 +11,7 @@ import { translationsSchema } from '@/lib/admin-data';
 import type { Translations } from '@/lib/admin-data';
 import type { AdminKey } from '@/lib/admin-i18n';
 import { translateProducts } from '@/lib/admin-ai.functions';
+import { AiJobManager } from '@/components/admin/ai-jobs';
 
 export const Route = createFileRoute('/admin/translations')({ head: () => ({ meta: [{ title: 'CET — Translations' }, { name: 'description', content: 'Review Georgian, English and Russian CET product translations.' }, { property: 'og:title', content: 'CET — Translations' }, { property: 'og:description', content: 'Review Georgian, English and Russian CET product translations.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' }, { name: 'robots', content: 'noindex' }] }), component: TranslationWorkspace });
 
@@ -31,25 +32,23 @@ function TranslationWorkspace(): React.ReactNode {
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const key = ['admin', 'translations', filter, lang, q, page];
   const rows = useQuery({ queryKey: key, queryFn: async () => {
-    let query = supabase.from('products').select('id,title,brand,model,translations', { count: 'exact' }).order('updated_at', { ascending: false }).range(page * pageSize, page * pageSize + pageSize - 1);
+    let query = supabase.from('products').select('id,title,brand,model,translations,updated_at', { count: 'exact' }).order('updated_at', { ascending: false }).range(page * pageSize, page * pageSize + pageSize - 1);
     if (q.trim() !== '') { const term = q.trim().replaceAll(/[%,()]/gu, ' '); query = query.or(`title.ilike.%${term}%,brand.ilike.%${term}%,model.ilike.%${term}%`); }
     if (filter === 'missing') { query = query.or(`translations->${lang}->>title.is.null,translations->${lang}->>title.eq.`); }
     if (filter === 'unapproved') { query = query.or(`translations->${lang}->>approved.is.null,translations->${lang}->>approved.eq.false`); }
     const { data, error, count } = await query;
     if (error !== null) { throw new Error(error.message); }
-    return { rows: data.map((row) => ({ id: row.id, title: row.title, brand: row.brand, model: row.model, tr: translationsSchema.parse(row.translations) })), total: count ?? 0 };
+    return { rows: data.map((row) => ({ id: row.id, title: row.title, brand: row.brand, model: row.model, updated_at: row.updated_at, tr: translationsSchema.parse(row.translations) })), total: count ?? 0 };
   } });
   const refresh = async (): Promise<void> => { await client.invalidateQueries({ queryKey: ['admin'] }); };
-  const saveCell = useMutation({ mutationFn: async ({ id, tr }: Readonly<{ id: string; tr: Translations }>) => {
-    const { error } = await supabase.from('products').update({ translations: tr, updated_at: new Date().toISOString() }).eq('id', id);
+  const saveCell = useMutation({ mutationFn: async ({ id, tr, version }: Readonly<{ id: string; tr: Translations; version: string }>) => {
+    const { error } = await supabase.rpc('save_product_translations', { _product: id, _expected_updated_at: version, _translations: tr, _lock: true });
     if (error !== null) { throw new Error(error.message); }
-    const { data: auth } = await supabase.auth.getUser();
-    await supabase.from('field_ownership').upsert({ product_id: id, field: 'translations', owner: 'manual', locked: true, source: 'administrator', updated_by: auth.user?.id ?? null, updated_at: new Date().toISOString() }, { onConflict: 'product_id,field' });
   }, onSettled: refresh });
   const aiTranslate = useMutation({ mutationFn: () => translate({ data: { ids: [...selected].slice(0, 20), locales: [lang] } }), onSuccess: async () => { setSelected(new Set()); await refresh(); } });
   const approve = useMutation({ mutationFn: async (approved: boolean) => {
     const targets = (rows.data?.rows ?? []).filter((row) => selected.has(row.id) && row.tr[lang].title.trim() !== '');
-    const results = await Promise.all(targets.map(async (row) => { const result = await supabase.from('products').update({ translations: { ...row.tr, [lang]: { ...row.tr[lang], approved } }, updated_at: new Date().toISOString() }).eq('id', row.id); return result; }));
+    const results = await Promise.all(targets.map(async (row) => { const result = await supabase.rpc('save_product_translations', { _product: row.id, _expected_updated_at: row.updated_at, _translations: { ...row.tr, [lang]: { ...row.tr[lang], approved } }, _lock: true }); return result; }));
     const failed = results.find((result) => result.error !== null);
     if (failed?.error) { throw new Error(failed.error.message); }
   }, onSuccess: async () => { setSelected(new Set()); await refresh(); } });
@@ -62,7 +61,7 @@ function TranslationWorkspace(): React.ReactNode {
     const changedText = (patch.title !== undefined && patch.title !== current.title) || (patch.description !== undefined && patch.description !== current.description);
     const nextLoc = { ...current, ...patch, approved: changedText ? false : (patch.approved ?? current.approved) };
     if (JSON.stringify(current) === JSON.stringify(nextLoc)) { return; }
-    saveCell.mutate({ id: row.id, tr: { ...row.tr, [loc]: nextLoc } });
+    saveCell.mutate({ id: row.id, tr: { ...row.tr, [loc]: nextLoc }, version: row.updated_at });
   };
   return (
     <>
@@ -82,7 +81,8 @@ function TranslationWorkspace(): React.ReactNode {
         </div>
         <p className="mt-2 text-[11px] text-muted-foreground">{t('Up to 20 products per AI run. Brand names, models and specifications are kept unchanged; review every AI text before approving.')}</p>
       </Panel>
-      <Panel className="mt-4 overflow-x-auto p-0">
+      <div className="my-4"><AiJobManager kind="translation" selectedIds={[...selected]} locales={[lang]} onStarted={() => { setSelected(new Set()); }} /></div>
+      <Panel className="overflow-x-auto p-0">
         <table className="w-full min-w-[980px] text-sm">
           <thead className="bg-muted/50 text-left text-xs uppercase text-muted-foreground"><tr><th className="p-3"><span className="sr-only">{t('Select row')}</span></th><th className="p-3">{t('Product')}</th>{locales.map((l) => <th key={l} className="p-3">{t(localeNames[l])}</th>)}</tr></thead>
           <tbody className="divide-y divide-border">
