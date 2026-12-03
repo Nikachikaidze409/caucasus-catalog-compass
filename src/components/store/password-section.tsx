@@ -16,6 +16,9 @@ const passwordCopy = {
     mismatch: "ახალი პაროლები არ ემთხვევა.",
     done: "პაროლი წარმატებით შეიცვალა.",
     failed: "პაროლის შეცვლა ვერ მოხერხდა. შეამოწმეთ მიმდინარე პაროლი.",
+    weak: "პაროლი ძალიან სუსტია. აირჩიეთ უფრო რთული პაროლი.",
+    same: "ახალი პაროლი მიმდინარე პაროლის იდენტურია.",
+    wrongCurrent: "მიმდინარე პაროლი არასწორია.",
   },
   en: {
     title: "Change password",
@@ -27,6 +30,9 @@ const passwordCopy = {
     mismatch: "New passwords do not match.",
     done: "Password changed successfully.",
     failed: "Could not change the password. Check your current password.",
+    weak: "Password is too weak. Choose a stronger one.",
+    same: "The new password must differ from the current one.",
+    wrongCurrent: "The current password is incorrect.",
   },
   ru: {
     title: "Смена пароля",
@@ -38,6 +44,9 @@ const passwordCopy = {
     mismatch: "Новые пароли не совпадают.",
     done: "Пароль успешно изменён.",
     failed: "Не удалось сменить пароль. Проверьте текущий пароль.",
+    weak: "Пароль слишком слабый. Выберите более надёжный.",
+    same: "Новый пароль совпадает с текущим.",
+    wrongCurrent: "Текущий пароль указан неверно.",
   },
 } satisfies Record<Locale, Record<string, string>>;
 

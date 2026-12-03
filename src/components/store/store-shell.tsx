@@ -1,9 +1,10 @@
 import { useState } from "react";
 import type { ReactElement, ReactNode } from "react";
 import { Link, useNavigate, useLocation } from "@tanstack/react-router";
-import { useQuery, useSuspenseQuery, keepPreviousData } from "@tanstack/react-query";
+import { useQuery, useQueryClient, useSuspenseQuery, keepPreviousData } from "@tanstack/react-query";
 import {
   ArrowRight,
+  LogOut,
   Search,
   UserRound,
   Menu,
@@ -21,6 +22,7 @@ import {
   ShoppingCart,
 } from "lucide-react";
 import { CartProvider, useCart } from "@/components/store/cart";
+import { supabase } from "@/integrations/supabase/client";
 import { commerceCopy } from "@/lib/commerce-copy";
 import { Button } from "@/components/ui/button";
 import { catalogQuery, catalogSearchQuery } from "@/lib/catalog.functions";
@@ -79,6 +81,42 @@ function AccountLink({ locale }: Readonly<{ locale: Locale }>): ReactElement {
     </Link>
   );
 }
+function SignOutLink({ locale }: Readonly<{ locale: Locale }>): ReactElement | null {
+  const { userId } = useCart();
+  const client = useQueryClient();
+  const navigate = useNavigate();
+  const [busy, setBusy] = useState(false);
+  if (userId === null) {
+    return null;
+  }
+  async function signOut(): Promise<void> {
+    setBusy(true);
+    await client.cancelQueries();
+    client.clear();
+    const { error } = await supabase.auth.signOut();
+    if (error === null) {
+      await navigate({ to: "/$locale/auth", params: { locale }, replace: true });
+    } else {
+      setBusy(false);
+    }
+  }
+  return (
+    <button
+      type="button"
+      disabled={busy}
+      onClick={() => {
+        void signOut();
+      }}
+      className="cet-account"
+      aria-label={copy[locale].logout}
+      title={copy[locale].logout}
+    >
+      <LogOut size={21} />
+      <span>{copy[locale].logout}</span>
+    </button>
+  );
+}
+
 export function StoreShell({
   locale,
   children,
@@ -227,6 +265,7 @@ export function StoreShell({
             <div className="cet-header-actions">
               <CartLink locale={locale} />
               <AccountLink locale={locale} />
+              <SignOutLink locale={locale} />
               <select
                 className="cet-language"
                 aria-label="Language"

@@ -28,6 +28,7 @@ const ka = {
   "Operations console": "მართვის პანელი",
   "← View storefront": "← მაღაზიის ნახვა",
   "Admin panel language": "პანელის ენა",
+  "Sign out": "გასვლა",
   "Administrator access required": "საჭიროა ადმინისტრატორის უფლება",
   "This account does not have permission to open the CET operations console.":
     "ამ ანგარიშს არ აქვს CET-ის მართვის პანელზე წვდომის უფლება.",

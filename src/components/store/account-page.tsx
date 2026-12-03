@@ -121,15 +121,15 @@ export function AccountPage({ locale }: { locale: Locale }): ReactElement {
       <div className="cet-account-heading">
         <h1>{text.profile}</h1>
         <Button
-          variant="ghost"
-          size="icon"
+          variant="outline"
+          className="gap-2"
+          disabled={busy}
           onClick={() => {
             void logout();
           }}
-          aria-label={text.logout}
-          title={text.logout}
         >
-          <LogOut />
+          <LogOut size={16} />
+          {text.logout}
         </Button>
       </div>
       {feedback === "" ? null : (

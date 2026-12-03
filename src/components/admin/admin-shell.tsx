@@ -1,8 +1,10 @@
-import { Link, Outlet } from '@tanstack/react-router';
+import { Link, Outlet, useNavigate } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
 import { useAdminI18n } from '@/components/admin/admin-i18n';
 import type { AdminKey, AdminLocale } from '@/lib/admin-i18n';
-import { BarChart3, Boxes, Building2, FileSpreadsheet, FolderTree, Globe2, History, Languages, ListChecks, MapPinned, Package, Receipt, Settings, Sparkles, Tag, Truck, Users } from 'lucide-react';
+import { BarChart3, Boxes, Building2, FileSpreadsheet, FolderTree, Globe2, History, Languages, ListChecks, LogOut, MapPinned, Package, Receipt, Settings, Sparkles, Tag, Truck, Users } from 'lucide-react';
 
 interface NavItem { label: AdminKey; to: string; icon: ReactNode; planned?: boolean }
 const nav: ReadonlyArray<NavItem> = [
@@ -36,6 +38,24 @@ function LanguageSwitcher(): ReactNode {
   );
 }
 
+function SignOutButton({ className }: Readonly<{ className: string }>): ReactNode {
+  const { t } = useAdminI18n();
+  const navigate = useNavigate();
+  const client = useQueryClient();
+  async function signOut(): Promise<void> {
+    await client.cancelQueries();
+    client.clear();
+    const { error } = await supabase.auth.signOut();
+    if (error === null) { await navigate({ to: '/auth', replace: true }); }
+  }
+  return (
+    <button type="button" onClick={() => { void signOut(); }} className={className}>
+      <LogOut size={16} />
+      <span>{t('Sign out')}</span>
+    </button>
+  );
+}
+
 export function AdminShell(): ReactNode {
   const { t } = useAdminI18n();
   return (
@@ -54,8 +74,9 @@ export function AdminShell(): ReactNode {
           ))}
         </nav>
         <Link to="/" className="mt-8 hidden px-2 text-xs lg:block text-slate-500 hover:text-white">{t('← View storefront')}</Link>
+        <SignOutButton className="mt-2 hidden w-full items-center gap-2 rounded-md px-2 py-2 text-xs text-slate-500 hover:bg-white/5 hover:text-white lg:flex" />
       </aside>
-      <main className="min-w-0 px-4 py-6 sm:px-8"><div className="mb-4 flex justify-end"><LanguageSwitcher /></div><Outlet /></main>
+      <main className="min-w-0 px-4 py-6 sm:px-8"><div className="mb-4 flex flex-wrap items-center justify-end gap-2"><LanguageSwitcher /><SignOutButton className={ghostButtonClass} /></div><Outlet /></main>
     </div>
   );
 }
