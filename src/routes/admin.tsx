@@ -1,7 +1,7 @@
 import { Link, createFileRoute, redirect } from '@tanstack/react-router';
 import { supabase } from '@/integrations/supabase/client';
 import { AdminShell } from '@/components/admin/admin-shell';
-import { AdminI18nProvider, useAdminI18n } from '@/components/admin/admin-i18n';
+import { AdminI18nProvider, readStoredAdminLocale, saveAdminLocale, useAdminI18n } from '@/components/admin/admin-i18n';
 import { adminLocaleSchema, defaultAdminLocale } from '@/lib/admin-i18n';
 
 export const Route = createFileRoute('/admin')({
@@ -13,7 +13,12 @@ export const Route = createFileRoute('/admin')({
     const { data: allowed, error } = await supabase.rpc('has_role', { _user_id: data.user.id, _role: 'admin' });
     const preference = await supabase.from('admin_preferences').select('locale').eq('user_id', data.user.id).maybeSingle();
     const parsed = adminLocaleSchema.safeParse(preference.data?.locale);
-    return { isAdmin: error === null && allowed, adminLocale: parsed.success ? parsed.data : defaultAdminLocale, userId: data.user.id };
+    const stored = readStoredAdminLocale(data.user.id);
+    const isAdmin = error === null && allowed;
+    // Profile wins; the browser copy covers a failed or not-yet-synced save, and is pushed back to the profile.
+    if (!parsed.success && stored !== null && isAdmin) { void saveAdminLocale(data.user.id, stored); }
+    const adminLocale = parsed.success ? parsed.data : (stored ?? defaultAdminLocale);
+    return { isAdmin, adminLocale, userId: data.user.id };
   },
   component: AdminGate,
 });

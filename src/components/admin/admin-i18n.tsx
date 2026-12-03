@@ -19,6 +19,27 @@ interface AdminI18n {
   errorMessage: (error: Readonly<Error> | null) => string;
 }
 
+const storageKey = 'cet-admin-locale';
+
+function rememberAdminLocale(userId: string | null, next: AdminLocale): void {
+  try {
+    window.localStorage.setItem(storageKey, next);
+    if (userId !== null) { window.localStorage.setItem(`${storageKey}:${userId}`, next); }
+  } catch { /* storage unavailable: the profile copy still applies */ }
+}
+
+export function readStoredAdminLocale(userId: string): AdminLocale | null {
+  try {
+    const value = window.localStorage.getItem(`${storageKey}:${userId}`) ?? window.localStorage.getItem(storageKey);
+    return value === 'ka' || value === 'en' ? value : null;
+  } catch { return null; }
+}
+
+export async function saveAdminLocale(userId: string, next: AdminLocale): Promise<boolean> {
+  const { error } = await supabase.from('admin_preferences').upsert({ user_id: userId, locale: next, updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
+  return error === null;
+}
+
 const Context = createContext<AdminI18n | null>(null);
 
 export function AdminI18nProvider({ initialLocale, userId, children }: Readonly<{ initialLocale: AdminLocale; userId: string | null; children: ReactNode }>): ReactNode {
@@ -26,7 +47,8 @@ export function AdminI18nProvider({ initialLocale, userId, children }: Readonly<
   useEffect(() => { document.documentElement.lang = locale; }, [locale]);
   const setLocale = useCallback((next: AdminLocale): void => {
     setLocaleState(next);
-    if (userId !== null) { void supabase.from('admin_preferences').upsert({ user_id: userId, locale: next, updated_at: new Date().toISOString() }); }
+    rememberAdminLocale(userId, next);
+    if (userId !== null) { void saveAdminLocale(userId, next); }
   }, [userId]);
   const value = useMemo<AdminI18n>(() => ({
     locale,

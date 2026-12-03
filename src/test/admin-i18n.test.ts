@@ -29,3 +29,26 @@ describe('admin localization', () => {
     expect(sheet?.rows[0]?.cells['ბრენდი']).toBe('სამსუნგი');
   });
 });
+
+describe('approved Georgian financial terminology', () => {
+  it.each([
+    ['Markup', 'ფასნამატი'],
+    ['Gross margin', 'მთლიანი მოგების მარჟა'],
+    ['Gross profit', 'მთლიანი მოგება'],
+    ['Purchase price', 'შესყიდვის ფასი'],
+    ['Total acquisition cost', 'შეძენის თვითღირებულება'],
+    ['Total cost (₾)', 'სრული თვითღირებულება (₾)'],
+    ['Additional costs (₾)', 'დამატებითი ხარჯები (₾)'],
+    ['Retail selling price (₾)', 'საცალო ფასი (₾)'],
+    ['Corporate selling price (₾)', 'კორპორაციული ფასი (₾)'],
+    ['Promotional selling price (₾)', 'აქციის ფასი (₾)'],
+    ['Preferred', 'პრიორიტეტული მომწოდებელი'],
+    ['Roll back', 'ცვლილებების გაუქმება'],
+    ['Commit approved rows', 'იმპორტის საბოლოო დადასტურება'],
+  ] as const)('%s → %s', (key, expected) => {
+    expect(translateAdmin('ka', key)).toBe(expected);
+  });
+  it('labels pending rows as pending approval', () => {
+    expect(statusLabel('ka', 'pending')).toBe('დამტკიცების მოლოდინში');
+  });
+});
