@@ -2,6 +2,7 @@ import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { translationsSchema } from './admin-data';
+import { publicSourceUrl, verifyFact } from './enrichment-safety';
 import type { Translations } from './admin-data';
 
 const localeList = ['ka', 'en', 'ru'] as const;
@@ -85,9 +86,9 @@ export const enrichProduct = createServerFn({ method: 'POST' })
       `Product: ${product.data.brand} ${product.data.model} (${product.data.title})\nCurrent specs: ${product.data.specs}\n\n${supplierText}\n\n${pageText}`,
       'enrichment', enrichmentJson, enrichmentOut,
     );
-    const corpus = `${supplierText}\n${pages.map((p) => p.text).join('\n')}`.toLowerCase();
+    const sourceTexts = [{ url: 'supplier-file', text: supplierText }, ...pages.map((p) => ({ url: p.url, text: p.text }))];
     const allowedImages = new Set(pages.flatMap((p) => p.images));
-    const verified = out.specs.filter((fact) => fact.quote.trim() !== '' && corpus.includes(fact.quote.trim().toLowerCase()));
+    const verified = out.specs.filter((fact) => verifyFact(fact, sourceTexts));
     const unverified = out.specs.length - verified.length;
     const sources = [...links.map((url) => ({ url })), ...(supplierText === '' ? [] : [{ url: 'supplier-file' }])];
     const rows: Array<{ product_id: string; kind: string; locale: string; value: z.infer<typeof enrichmentOut>['specs'] | string; sources: Array<{ url: string; quote?: string }>; needs_review: boolean; created_by: string }> = [];
@@ -115,7 +116,8 @@ export const approveSuggestion = createServerFn({ method: 'POST' })
         if (p.error !== null) { throw new Error(p.error.message); }
         const added = facts.map((f) => `${f.name}: ${f.value}`).filter((line) => !p.data.specs.includes(line));
         const specs = [p.data.specs.trim(), ...added].filter((x) => x !== '').join('\n');
-        await context.supabase.from('products').update({ specs, updated_at: new Date().toISOString() }).eq('id', productId);
+        const update = await context.supabase.from('products').update({ specs, updated_at: new Date().toISOString() }).eq('id', productId);
+        if (update.error !== null) { throw new Error(update.error.message); }
         await context.supabase.from('field_ownership').upsert({ product_id: productId, field: 'specs', owner: 'manual', locked: true, source: 'enrichment', updated_by: context.userId, updated_at: new Date().toISOString() }, { onConflict: 'product_id,field' });
       } else if (s.data.kind === 'description') {
         const loc = z.enum(localeList).parse(s.data.locale);
@@ -123,10 +125,12 @@ export const approveSuggestion = createServerFn({ method: 'POST' })
         if (p.error !== null) { throw new Error(p.error.message); }
         const tr = translationsSchema.parse(p.data.translations);
         tr[loc] = { ...tr[loc], title: tr[loc].title === '' ? p.data.title : tr[loc].title, description: z.string().parse(s.data.value), approved: false };
-        await context.supabase.from('products').update({ translations: tr, updated_at: new Date().toISOString() }).eq('id', productId);
+        const update = await context.supabase.from('products').update({ translations: tr, updated_at: new Date().toISOString() }).eq('id', productId);
+        if (update.error !== null) { throw new Error(update.error.message); }
       } else {
-        const url = z.url().parse(s.data.value);
-        const response = await fetch(url).catch(() => null);
+        const url = publicSourceUrl(z.string().parse(s.data.value));
+        if (url === null) { throw new Error('The image could not be downloaded from the supplier page'); }
+        const response = await fetch(url, { redirect: 'error' }).catch(() => null);
         if (response === null || !response.ok) { throw new Error('The image could not be downloaded from the supplier page'); }
         const type = response.headers.get('content-type') ?? '';
         if (!/^image\/(?:jpeg|png|webp)/u.test(type)) { throw new Error('Only JPEG, PNG or WebP images can be uploaded'); }
@@ -137,7 +141,7 @@ export const approveSuggestion = createServerFn({ method: 'POST' })
         const up = await context.supabase.storage.from('product-images').upload(path, bytes, { contentType: type });
         if (up.error !== null) { throw new Error(up.error.message); }
         const count = await context.supabase.from('product_images').select('id', { count: 'exact', head: true }).eq('product_id', productId);
-        const row = await context.supabase.from('product_images').insert({ product_id: productId, storage_path: path, thumb_path: path, position: count.count ?? 0, source: 'enrichment', source_url: url, created_by: context.userId });
+        const row = await context.supabase.from('product_images').insert({ product_id: productId, storage_path: path, thumb_path: path, position: count.count ?? 0, source: 'enrichment', source_url: url.href, created_by: context.userId });
         if (row.error !== null) { throw new Error(row.error.message); }
       }
     }

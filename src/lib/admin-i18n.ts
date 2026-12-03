@@ -303,6 +303,7 @@ const ka = {
   'Product not found': 'პროდუქტი ვერ მოიძებნა',
   // Product images
   'Images': 'სურათები',
+  'Replace image': 'სურათის ჩანაცვლება',
   'Main image': 'მთავარი სურათი',
   'Make main image': 'მთავარ სურათად დაყენება',
   'Move earlier': 'წინ გადატანა',
@@ -388,6 +389,7 @@ const ka = {
   'The AI service is busy. Try again in a minute.': 'AI სერვისი გადატვირთულია. სცადეთ ერთ წუთში.',
   'The AI service could not complete the request.': 'AI სერვისმა მოთხოვნა ვერ შეასრულა.',
   // Server messages (raised by database functions)
+  'Product prices changed after calculation. Calculate proposals again.': 'გაანგარიშების შემდეგ პროდუქტის ფასები შეიცვალა. ხელახლა გაანგარიშეთ შეთავაზებები.',
   'Resuming an interrupted import': 'შეწყვეტილი იმპორტის გაგრძელება',
   'The upload was interrupted. Upload the same file again to resume.': 'ატვირთვა შეწყდა. გასაგრძელებლად ხელახლა ატვირთეთ იგივე ფაილი.',
   'Import is incomplete: not every row was received. Upload the same file again to resume.': 'იმპორტი არასრულია: ყველა სტრიქონი არ მიღებულა. გასაგრძელებლად ხელახლა ატვირთეთ იგივე ფაილი.',

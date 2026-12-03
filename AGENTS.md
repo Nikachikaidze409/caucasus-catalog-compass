@@ -74,3 +74,11 @@ them unused.
 - Admin language (ka default, en) is stored per administrator in `admin_preferences`, independent of the storefront `$locale`.
 - Database error messages and stored import warnings are translated at display time with `tx()`; add new server messages to the dictionary.
 - Admin language: `admin_preferences` row is authoritative; localStorage (`cet-admin-locale[:userId]`) is only a fallback that is synced back, so a failed save never loses the choice.
+
+## Product workflow extensions
+- Store gallery originals and thumbnails in private storage; publish only customer-safe gallery identifiers, serving stable image URLs only for published gallery entries, so draft photos never become public.
+- Retire replaced/removed gallery images instead of deleting their storage bytes, so an existing published gallery remains unchanged until republication.
+- Calculate rule-based prices in SQL into review proposals; explicit admin approval writes master prices and rejects changed price baselines, so storefront prices never change automatically.
+- Generate AI proposals only on admin actions through authenticated server functions; validate quoted specification values against the claimed source and retain sourced review records, so generated facts cannot silently replace approved data.
+- Generate AI contracts under `.lovable/ai-gateway` and include them through the type-only bridge; generated declarations remain unmodified and project lint rules remain unchanged.
+- Run synthetic catalog and import tests against a disposable local PostgreSQL instance, never seed performance products in the project database, so production catalog records remain untouched.

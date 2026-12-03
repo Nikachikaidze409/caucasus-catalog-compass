@@ -12,7 +12,7 @@ import type { Tables } from '@/integrations/supabase/types';
 import { ProductGallery } from '@/components/admin/product-gallery';
 import { computePricing, suggestRetailPrice } from '@/lib/pricing';
 
-export const Route = createFileRoute('/admin/products/$productId')({ component: ProductEditor });
+export const Route = createFileRoute('/admin/products/$productId')({ head: () => ({ meta: [{ title: 'CET — Product editor' }, { name: 'description', content: 'Manage CET product images, translations and selling prices.' }, { property: 'og:title', content: 'CET — Product editor' }, { property: 'og:description', content: 'Manage CET product images, translations and selling prices.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' }, { name: 'robots', content: 'noindex' }] }), component: ProductEditor });
 
 interface Draft { title: string; specs: string; category_id: string; retail_price: string; promo_price: string; corporate_price: string; additional_costs: string; preferred_supplier_id: string; image_url: string; translations: Translations }
 const locales: ReadonlyArray<readonly ['ka' | 'en' | 'ru', AdminKey]> = [['ka', 'Georgian'], ['en', 'English'], ['ru', 'Russian']];

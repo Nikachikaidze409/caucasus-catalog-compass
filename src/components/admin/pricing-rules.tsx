@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/button';
 import { Link } from '@tanstack/react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -31,7 +32,7 @@ export function PricingRules(): ReactNode {
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const refresh = async (): Promise<void> => { await client.invalidateQueries({ queryKey: ['admin'] }); };
   const rules = useQuery({ queryKey: ['admin', 'pricing-rules'], queryFn: async () => { const { data, error } = await supabase.from('pricing_rules').select('*').order('priority', { ascending: false }).order('created_at'); if (error !== null) { throw new Error(error.message); } return data; } });
-  const options = useQuery({ queryKey: ['admin', 'pricing-scope-options'], queryFn: async () => {
+  const options = useQuery({ queryKey: ['admin', 'pricing-scope-options', locale], queryFn: async () => {
     const [suppliers, brands, categories] = await Promise.all([supabase.from('suppliers').select('id,legal_name').order('legal_name'), supabase.from('brands').select('name').order('name'), supabase.from('categories').select('id,names').order('position')]);
     return { suppliers: suppliers.data ?? [], brands: brands.data ?? [], categories: (categories.data ?? []).map((row) => { const names = namesSchema.safeParse(row.names); return { id: row.id, name: names.success ? names.data[locale] : row.id }; }) };
   } });
@@ -67,11 +68,11 @@ export function PricingRules(): ReactNode {
   const toggle = (id: string): void => { const next = new Set(selected); if (next.has(id)) { next.delete(id); } else { next.add(id); } setSelected(next); };
 
   return (
-    <div className="grid gap-4">
-      {failure === null ? null : <p role="alert" className="rounded-md bg-red-50 p-3 text-sm text-red-700">{errorMessage(failure)}</p>}
+    <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4">
+      {failure === null ? null : <p role="alert" className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">{errorMessage(failure)}</p>}
       <Panel>
         <h2 className="font-semibold">{t('Pricing rules')}</h2>
-        <p className="mt-1 text-xs text-slate-500">{t('The highest priority matching rule wins; at equal priority the more specific rule wins. Rules only create proposals — prices change after your approval.')}</p>
+        <p className="mt-1 text-xs text-muted-foreground">{t('The highest priority matching rule wins; at equal priority the more specific rule wins. Rules only create proposals — prices change after your approval.')}</p>
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <label className="text-xs font-medium">{t('Rule name')}<input className={inputClass} value={form.name} onChange={(e) => { set({ name: e.target.value }); }} /></label>
           <label className="text-xs font-medium">{t('Applies to')}<select className={inputClass} value={form.scope} onChange={(e) => { const scope = z.enum(scopes).parse(e.target.value); set({ scope, scope_value: '' }); }}>{scopes.map((s) => <option key={s} value={s}>{t(scopeLabels[s])}</option>)}</select></label>
@@ -84,42 +85,42 @@ export function PricingRules(): ReactNode {
           <label className="text-xs font-medium">{t('Maximum total cost (₾)')}<input className={inputClass} type="number" min="0" value={form.max_cost} onChange={(e) => { set({ max_cost: e.target.value }); }} /></label>
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-3">
-          <button type="button" className={buttonClass} disabled={saveRule.isPending} onClick={() => { saveRule.mutate(); }}>{t('Add rule')}</button>
-          <span className="text-xs text-slate-500">{t('Example: total cost 100 ₾ → {price}', { price: preview === null ? '—' : money(preview) })}</span>
+          <Button type="button" className={`${buttonClass} h-auto min-h-9 max-w-full whitespace-normal py-2`} disabled={saveRule.isPending} onClick={() => { saveRule.mutate(); }}>{t('Add rule')}</Button>
+          <span className="text-xs text-muted-foreground">{t('Example: total cost 100 ₾ → {price}', { price: preview === null ? '—' : money(preview) })}</span>
         </div>
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[720px] text-sm">
-            <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500"><tr><th className="p-2">{t('Rule name')}</th><th className="p-2">{t('Applies to')}</th><th className="p-2">{t('Method')}</th><th className="p-2">{t('Cost range')}</th><th className="p-2">{t('Priority')}</th><th className="p-2">{t('Status')}</th><th className="p-2" /></tr></thead>
-            <tbody className="divide-y divide-slate-100">
+            <thead className="bg-muted/50 text-left text-xs uppercase text-muted-foreground"><tr><th className="p-2">{t('Rule name')}</th><th className="p-2">{t('Applies to')}</th><th className="p-2">{t('Method')}</th><th className="p-2">{t('Cost range')}</th><th className="p-2">{t('Priority')}</th><th className="p-2">{t('Status')}</th><th className="p-2" /></tr></thead>
+            <tbody className="divide-y divide-border">
               {rules.data?.map((rule) => { const scope = z.enum(scopes).catch('all').parse(rule.scope); const method = z.enum(['fixed_profit', 'markup', 'target_margin']).catch('markup').parse(rule.method); return (
                 <tr key={rule.id}><td className="p-2 font-medium">{rule.name}</td><td className="p-2">{t(scopeLabels[scope])}{rule.scope_value === '' ? '' : `: ${scopeName(rule.scope, rule.scope_value)}`}</td><td className="p-2">{t(methodLabels[method])} {num(rule.value)}</td><td className="p-2 tabular-nums">{rule.min_cost === null ? '0' : num(rule.min_cost)} – {rule.max_cost === null ? '∞' : num(rule.max_cost)}</td><td className="p-2">{rule.priority}</td>
-                  <td className="p-2"><button type="button" className={ghostButtonClass} onClick={() => { toggleRule.mutate({ id: rule.id, active: !rule.active }); }}>{rule.active ? t('Active') : t('Inactive')}</button></td>
-                  <td className="p-2 text-right"><button type="button" className="text-xs text-red-600 hover:underline" onClick={() => { if (window.confirm(t('Delete this rule?'))) { deleteRule.mutate(rule.id); } }}>{t('Delete')}</button></td></tr>
+                  <td className="p-2"><Button type="button" variant="outline" className={`${ghostButtonClass} h-auto min-h-9 max-w-full whitespace-normal py-2 text-foreground`} onClick={() => { toggleRule.mutate({ id: rule.id, active: !rule.active }); }}>{rule.active ? t('Active') : t('Inactive')}</Button></td>
+                  <td className="p-2 text-right"><Button type="button" className="text-xs text-destructive hover:underline" onClick={() => { if (window.confirm(t('Delete this rule?'))) { deleteRule.mutate(rule.id); } }}>{t('Delete')}</Button></td></tr>
               ); })}
-              {rules.data?.length === 0 ? <tr><td colSpan={7} className="p-4 text-center text-slate-500">{t('No pricing rules yet.')}</td></tr> : null}
+              {rules.data?.length === 0 ? <tr><td colSpan={7} className="p-4 text-center text-muted-foreground">{t('No pricing rules yet.')}</td></tr> : null}
             </tbody>
           </table>
         </div>
       </Panel>
       <Panel>
         <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
-          <div className="min-w-0"><h2 className="font-semibold">{t('Price proposals')}</h2><p className="mt-1 text-xs text-slate-500">{t('Bulk calculation uses the preferred supplier (or the lowest current offer), exchange rates and additional costs. Products with a manual price override are flagged and never approved in bulk.')}</p></div>
-          <button type="button" className={buttonClass} disabled={calculate.isPending} onClick={() => { calculate.mutate(); }}>{calculate.isPending ? t('Calculating…') : t('Calculate proposals')}</button>
+          <div className="min-w-0"><h2 className="font-semibold">{t('Price proposals')}</h2><p className="mt-1 text-xs text-muted-foreground">{t('Bulk calculation uses the preferred supplier (or the lowest current offer), exchange rates and additional costs. Products with a manual price override are flagged and never approved in bulk.')}</p></div>
+          <Button type="button" className={`${buttonClass} h-auto min-h-9 max-w-full whitespace-normal py-2`} disabled={calculate.isPending} onClick={() => { calculate.mutate(); }}>{calculate.isPending ? t('Calculating…') : t('Calculate proposals')}</Button>
         </div>
-        {calculate.data === undefined ? null : <p className="mt-2 text-sm text-emerald-700">{t('{n} price proposals are ready for review.', { n: num(calculate.data) })}</p>}
+        {calculate.data === undefined ? null : <p className="mt-2 text-sm text-primary">{t('{n} price proposals are ready for review.', { n: num(calculate.data) })}</p>}
         <div className="mt-3 flex flex-wrap gap-2">
-          <button type="button" className={buttonClass} disabled={selected.size === 0 || decide.isPending} onClick={() => { decide.mutate({ ids: [...selected], approve: true }); }}>{t('Approve selected ({n})', { n: selected.size })}</button>
-          <button type="button" className={ghostButtonClass} disabled={safeIds.length === 0 || decide.isPending} onClick={() => { if (window.confirm(t('Approve {n} proposals on this page? Manual overrides are skipped.', { n: safeIds.length }))) { decide.mutate({ ids: safeIds, approve: true }); } }}>{t('Approve page without overrides')}</button>
-          <button type="button" className={ghostButtonClass} disabled={selected.size === 0 || decide.isPending} onClick={() => { decide.mutate({ ids: [...selected], approve: false }); }}>{t('Reject selected')}</button>
+          <Button type="button" className={`${buttonClass} h-auto min-h-9 max-w-full whitespace-normal py-2`} disabled={selected.size === 0 || decide.isPending} onClick={() => { decide.mutate({ ids: [...selected], approve: true }); }}>{t('Approve selected ({n})', { n: selected.size })}</Button>
+          <Button type="button" variant="outline" className={`${ghostButtonClass} h-auto min-h-9 max-w-full whitespace-normal py-2 text-foreground`} disabled={safeIds.length === 0 || decide.isPending} onClick={() => { if (window.confirm(t('Approve {n} proposals on this page? Manual overrides are skipped.', { n: safeIds.length }))) { decide.mutate({ ids: safeIds, approve: true }); } }}>{t('Approve page without overrides')}</Button>
+          <Button type="button" variant="outline" className={`${ghostButtonClass} h-auto min-h-9 max-w-full whitespace-normal py-2 text-foreground`} disabled={selected.size === 0 || decide.isPending} onClick={() => { decide.mutate({ ids: [...selected], approve: false }); }}>{t('Reject selected')}</Button>
         </div>
         <div className="mt-3 overflow-x-auto">
           <table className="w-full min-w-[760px] text-sm">
-            <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500"><tr><th className="p-2"><span className="sr-only">{t('Select row')}</span></th><th className="p-2">{t('Product')}</th><th className="p-2">{t('Rule name')}</th><th className="p-2">{t('Total cost (₾)')}</th><th className="p-2">{t('Current price')}</th><th className="p-2">{t('Proposed price')}</th><th className="p-2">{t('Gross margin')}</th><th className="p-2">{t('Calculated')}</th></tr></thead>
-            <tbody className="divide-y divide-slate-100">
+            <thead className="bg-muted/50 text-left text-xs uppercase text-muted-foreground"><tr><th className="p-2"><span className="sr-only">{t('Select row')}</span></th><th className="p-2">{t('Product')}</th><th className="p-2">{t('Rule name')}</th><th className="p-2">{t('Total cost (₾)')}</th><th className="p-2">{t('Current price')}</th><th className="p-2">{t('Proposed price')}</th><th className="p-2">{t('Gross margin')}</th><th className="p-2">{t('Calculated')}</th></tr></thead>
+            <tbody className="divide-y divide-border">
               {rows.map((row) => (
-                <tr key={row.id} className={row.manual_override ? 'bg-amber-50' : ''}>
+                <tr key={row.id} className={row.manual_override ? 'bg-promotion' : ''}>
                   <td className="p-2"><input type="checkbox" aria-label={t('Select row')} checked={selected.has(row.id)} onChange={() => { toggle(row.id); }} /></td>
-                  <td className="p-2"><Link to="/admin/products/$productId" params={{ productId: row.product_id }} className="font-medium hover:underline">{row.products.title}</Link>{row.manual_override ? <span className="ml-2 rounded bg-amber-200 px-1.5 text-[10px] font-semibold">{t('Manual override')}</span> : null}</td>
+                  <td className="p-2"><Link to="/admin/products/$productId" params={{ productId: row.product_id }} className="font-medium hover:underline">{row.products.title}</Link>{row.manual_override ? <span className="ml-2 rounded bg-promotion px-1.5 text-[10px] font-semibold">{t('Manual override')}</span> : null}</td>
                   <td className="p-2">{row.pricing_rules?.name ?? '—'}</td>
                   <td className="p-2 tabular-nums">{num(row.total_cost)}</td>
                   <td className="p-2 tabular-nums">{row.current_price === null ? '—' : num(row.current_price)}</td>
@@ -128,15 +129,15 @@ export function PricingRules(): ReactNode {
                   <td className="p-2 text-xs">{dateTime(row.created_at)}</td>
                 </tr>
               ))}
-              {rows.length === 0 ? <tr><td colSpan={8} className="p-4 text-center text-slate-500">{t('No pending price proposals.')}</td></tr> : null}
+              {rows.length === 0 ? <tr><td colSpan={8} className="p-4 text-center text-muted-foreground">{t('No pending price proposals.')}</td></tr> : null}
             </tbody>
           </table>
         </div>
-        <div className="mt-3 flex items-center justify-between text-xs text-slate-500">
+        <div className="mt-3 flex items-center justify-between text-xs text-muted-foreground">
           <span>{t('{from}–{to} of {total}', { from: total === 0 ? 0 : page * pageSize + 1, to: Math.min(total, (page + 1) * pageSize), total })}</span>
-          <div className="flex gap-2"><button type="button" className={ghostButtonClass} disabled={page === 0} onClick={() => { setPage(page - 1); }}>{t('Previous')}</button><button type="button" className={ghostButtonClass} disabled={(page + 1) * pageSize >= total} onClick={() => { setPage(page + 1); }}>{t('Next')}</button></div>
+          <div className="flex gap-2"><Button type="button" variant="outline" className={`${ghostButtonClass} h-auto min-h-9 max-w-full whitespace-normal py-2 text-foreground`} disabled={page === 0} onClick={() => { setPage(page - 1); }}>{t('Previous')}</Button><Button type="button" variant="outline" className={`${ghostButtonClass} h-auto min-h-9 max-w-full whitespace-normal py-2 text-foreground`} disabled={(page + 1) * pageSize >= total} onClick={() => { setPage(page + 1); }}>{t('Next')}</Button></div>
         </div>
-        <p className="mt-2 text-[11px] text-slate-500">{t('Approved prices apply to master products; published products show them after you publish again.')}</p>
+        <p className="mt-2 text-[11px] text-muted-foreground">{t('Approved prices apply to master products; published products show them after you publish again.')}</p>
       </Panel>
     </div>
   );

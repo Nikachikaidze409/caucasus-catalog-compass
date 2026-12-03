@@ -7,7 +7,7 @@ import { loadRates } from '@/lib/admin-data';
 import { computePricing } from '@/lib/pricing';
 import { PricingRules } from '@/components/admin/pricing-rules';
 
-export const Route = createFileRoute('/admin/pricing')({ component: Pricing });
+export const Route = createFileRoute('/admin/pricing')({ head: () => ({ meta: [{ title: 'CET — Pricing' }, { name: 'description', content: 'Review CET pricing rules and approve price proposals.' }, { property: 'og:title', content: 'CET — Pricing' }, { property: 'og:description', content: 'Review CET pricing rules and approve price proposals.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' }, { name: 'robots', content: 'noindex' }] }), component: Pricing });
 
 function Pricing(): React.ReactNode {
   const { t, num } = useAdminI18n();

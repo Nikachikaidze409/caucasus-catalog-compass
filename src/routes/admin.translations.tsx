@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/button';
 import { Link, createFileRoute } from '@tanstack/react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
@@ -11,7 +12,7 @@ import type { Translations } from '@/lib/admin-data';
 import type { AdminKey } from '@/lib/admin-i18n';
 import { translateProducts } from '@/lib/admin-ai.functions';
 
-export const Route = createFileRoute('/admin/translations')({ component: TranslationWorkspace });
+export const Route = createFileRoute('/admin/translations')({ head: () => ({ meta: [{ title: 'CET — Translations' }, { name: 'description', content: 'Review Georgian, English and Russian CET product translations.' }, { property: 'og:title', content: 'CET — Translations' }, { property: 'og:description', content: 'Review Georgian, English and Russian CET product translations.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' }, { name: 'robots', content: 'noindex' }] }), component: TranslationWorkspace });
 
 const locales = ['ka', 'en', 'ru'] as const;
 type Loc = (typeof locales)[number];
@@ -58,15 +59,16 @@ function TranslationWorkspace(): React.ReactNode {
   const toggle = (id: string): void => { const next = new Set(selected); if (next.has(id)) { next.delete(id); } else if (next.size < 20) { next.add(id); } setSelected(next); };
   const edit = (row: (typeof list)[number], loc: Loc, patch: Partial<Translations[Loc]>): void => {
     const current = row.tr[loc];
-    const nextLoc = { ...current, ...patch };
+    const changedText = (patch.title !== undefined && patch.title !== current.title) || (patch.description !== undefined && patch.description !== current.description);
+    const nextLoc = { ...current, ...patch, approved: changedText ? false : (patch.approved ?? current.approved) };
     if (JSON.stringify(current) === JSON.stringify(nextLoc)) { return; }
     saveCell.mutate({ id: row.id, tr: { ...row.tr, [loc]: nextLoc } });
   };
   return (
     <>
       <PageHeader title={t('Translation management')} description={t('Georgian, English and Russian side by side. AI translations are saved unapproved; only approved languages reach customers after publishing.')} />
-      {failure === null ? null : <p role="alert" className="mb-3 rounded-md bg-red-50 p-3 text-sm text-red-700">{errorMessage(failure)}</p>}
-      {aiTranslate.data === undefined ? null : <p className="mb-3 rounded-md bg-emerald-50 p-3 text-sm text-emerald-800">{t('{n} translations created; {failed} failed.', { n: num(aiTranslate.data.translated), failed: num(aiTranslate.data.failed) })}</p>}
+      {failure === null ? null : <p role="alert" className="mb-3 rounded-md bg-destructive/10 p-3 text-sm text-destructive">{errorMessage(failure)}</p>}
+      {aiTranslate.data === undefined ? null : <p className="mb-3 rounded-md bg-accent p-3 text-sm text-primary">{t('{n} translations created; {failed} failed.', { n: num(aiTranslate.data.translated), failed: num(aiTranslate.data.failed) })}</p>}
       <Panel>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <label className="text-xs font-medium">{t('Search')}<input className={inputClass} value={q} placeholder={t('Search title, brand or model…')} onChange={(e) => { setQ(e.target.value); setPage(0); }} /></label>
@@ -74,36 +76,36 @@ function TranslationWorkspace(): React.ReactNode {
           <label className="text-xs font-medium">{t('Language')}<select className={inputClass} value={lang} onChange={(e) => { setLang(z.enum(locales).parse(e.target.value)); setPage(0); }}>{locales.map((l) => <option key={l} value={l}>{t(localeNames[l])}</option>)}</select></label>
         </div>
         <div className="mt-3 flex flex-wrap gap-2">
-          <button type="button" className={buttonClass} disabled={selected.size === 0 || aiTranslate.isPending} onClick={() => { aiTranslate.mutate(); }}>{aiTranslate.isPending ? t('Translating…') : t('AI-translate selected into {language} ({n})', { language: t(localeNames[lang]), n: selected.size })}</button>
-          <button type="button" className={ghostButtonClass} disabled={selected.size === 0 || approve.isPending} onClick={() => { approve.mutate(true); }}>{t('Approve {language} for selected', { language: t(localeNames[lang]) })}</button>
-          <button type="button" className={ghostButtonClass} disabled={selected.size === 0 || approve.isPending} onClick={() => { approve.mutate(false); }}>{t('Withdraw approval')}</button>
+          <Button type="button" className={`${buttonClass} h-auto min-h-9 max-w-full whitespace-normal py-2`} disabled={selected.size === 0 || aiTranslate.isPending} onClick={() => { aiTranslate.mutate(); }}>{aiTranslate.isPending ? t('Translating…') : t('AI-translate selected into {language} ({n})', { language: t(localeNames[lang]), n: selected.size })}</Button>
+          <Button type="button" variant="outline" className={`${ghostButtonClass} h-auto min-h-9 max-w-full whitespace-normal py-2 text-foreground`} disabled={selected.size === 0 || approve.isPending} onClick={() => { approve.mutate(true); }}>{t('Approve {language} for selected', { language: t(localeNames[lang]) })}</Button>
+          <Button type="button" variant="outline" className={`${ghostButtonClass} h-auto min-h-9 max-w-full whitespace-normal py-2 text-foreground`} disabled={selected.size === 0 || approve.isPending} onClick={() => { approve.mutate(false); }}>{t('Withdraw approval')}</Button>
         </div>
-        <p className="mt-2 text-[11px] text-slate-500">{t('Up to 20 products per AI run. Brand names, models and specifications are kept unchanged; review every AI text before approving.')}</p>
+        <p className="mt-2 text-[11px] text-muted-foreground">{t('Up to 20 products per AI run. Brand names, models and specifications are kept unchanged; review every AI text before approving.')}</p>
       </Panel>
       <Panel className="mt-4 overflow-x-auto p-0">
         <table className="w-full min-w-[980px] text-sm">
-          <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500"><tr><th className="p-3"><span className="sr-only">{t('Select row')}</span></th><th className="p-3">{t('Product')}</th>{locales.map((l) => <th key={l} className="p-3">{t(localeNames[l])}</th>)}</tr></thead>
-          <tbody className="divide-y divide-slate-100">
+          <thead className="bg-muted/50 text-left text-xs uppercase text-muted-foreground"><tr><th className="p-3"><span className="sr-only">{t('Select row')}</span></th><th className="p-3">{t('Product')}</th>{locales.map((l) => <th key={l} className="p-3">{t(localeNames[l])}</th>)}</tr></thead>
+          <tbody className="divide-y divide-border">
             {list.map((row) => (
               <tr key={row.id} className="align-top">
                 <td className="p-3"><input type="checkbox" aria-label={t('Select row')} checked={selected.has(row.id)} onChange={() => { toggle(row.id); }} /></td>
-                <td className="p-3"><Link to="/admin/products/$productId" params={{ productId: row.id }} className="font-medium hover:underline">{row.brand} {row.model}</Link><p className="text-xs text-slate-500">{row.title}</p></td>
+                <td className="p-3"><Link to="/admin/products/$productId" params={{ productId: row.id }} className="font-medium hover:underline">{row.brand} {row.model}</Link><p className="text-xs text-muted-foreground">{row.title}</p></td>
                 {locales.map((l) => (
                   <td key={l} className="p-3">
                     <input aria-label={`${t('Title')} · ${t(localeNames[l])}`} lang={l} className={inputClass} defaultValue={row.tr[l].title} onBlur={(e) => { edit(row, l, { title: e.target.value.trim() }); }} />
-                    <textarea aria-label={`${t('Description')} · ${t(localeNames[l])}`} lang={l} rows={2} className="mt-1 w-full rounded-md border border-slate-300 px-2 py-1 text-xs" defaultValue={row.tr[l].description} onBlur={(e) => { edit(row, l, { description: e.target.value.trim() }); }} />
+                    <textarea aria-label={`${t('Description')} · ${t(localeNames[l])}`} lang={l} rows={2} className="mt-1 w-full rounded-md border border-input px-2 py-1 text-xs" defaultValue={row.tr[l].description} onBlur={(e) => { edit(row, l, { description: e.target.value.trim() }); }} />
                     <label className="mt-1 flex items-center gap-1 text-xs"><input type="checkbox" checked={row.tr[l].approved} disabled={row.tr[l].title === ''} onChange={(e) => { edit(row, l, { approved: e.target.checked }); }} />{t('Approved')}</label>
                   </td>
                 ))}
               </tr>
             ))}
-            {list.length === 0 && !rows.isPending ? <tr><td colSpan={5} className="p-6 text-center text-slate-500">{t('No products match these filters.')}</td></tr> : null}
+            {list.length === 0 && !rows.isPending ? <tr><td colSpan={5} className="p-6 text-center text-muted-foreground">{t('No products match these filters.')}</td></tr> : null}
           </tbody>
         </table>
       </Panel>
-      <div className="mt-3 flex items-center justify-between text-xs text-slate-500">
+      <div className="mt-3 flex items-center justify-between text-xs text-muted-foreground">
         <span>{t('{from}–{to} of {total}', { from: total === 0 ? 0 : page * pageSize + 1, to: Math.min(total, (page + 1) * pageSize), total: num(total) })}</span>
-        <div className="flex gap-2"><button type="button" className={ghostButtonClass} disabled={page === 0} onClick={() => { setPage(page - 1); }}>{t('Previous')}</button><button type="button" className={ghostButtonClass} disabled={(page + 1) * pageSize >= total} onClick={() => { setPage(page + 1); }}>{t('Next')}</button></div>
+        <div className="flex gap-2"><Button type="button" variant="outline" className={`${ghostButtonClass} h-auto min-h-9 max-w-full whitespace-normal py-2 text-foreground`} disabled={page === 0} onClick={() => { setPage(page - 1); }}>{t('Previous')}</Button><Button type="button" variant="outline" className={`${ghostButtonClass} h-auto min-h-9 max-w-full whitespace-normal py-2 text-foreground`} disabled={(page + 1) * pageSize >= total} onClick={() => { setPage(page + 1); }}>{t('Next')}</Button></div>
       </div>
     </>
   );

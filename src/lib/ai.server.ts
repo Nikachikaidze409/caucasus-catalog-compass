@@ -1,3 +1,4 @@
+import { publicSourceUrl } from './enrichment-safety';
 import { GatewayError, streamResponse } from '@lovable.dev/ai-gateway';
 import type { z } from 'zod';
 import type { Json } from '@/integrations/supabase/types';
@@ -26,21 +27,18 @@ export async function aiJson<T>(instructions: string, input: string, name: strin
   return schema.parse(JSON.parse(text));
 }
 
-const blockedHost = /^(?:localhost|127\.|10\.|192\.168\.|169\.254\.|0\.|\[?::1\]?|172\.(?:1[6-9]|2\d|3[01])\.)/u;
-
 export interface PageContent { url: string; text: string; images: Array<string> }
 
 // Reads an approved supplier product page: visible text (trimmed) and absolute image URLs.
 export async function readSupplierPage(rawUrl: string): Promise<PageContent | null> {
-  let url: URL;
-  try { url = new URL(rawUrl); } catch { return null; }
-  if ((url.protocol !== 'https:' && url.protocol !== 'http:') || blockedHost.test(url.hostname)) { return null; }
-  const response = await fetch(url, { headers: { 'user-agent': 'CET-catalog-enrichment/1.0', accept: 'text/html' }, redirect: 'follow' }).catch(() => null);
+  const url = publicSourceUrl(rawUrl);
+  if (url === null) { return null; }
+  const response = await fetch(url, { headers: { 'user-agent': 'CET-catalog-enrichment/1.0', accept: 'text/html' }, redirect: 'error' }).catch(() => null);
   if (response === null || !response.ok || !(response.headers.get('content-type') ?? '').includes('html')) { return null; }
   const html = (await response.text()).slice(0, 600_000);
   const images = new Set<string>();
   for (const match of html.matchAll(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/giu)) { const src = match[1]; if (src !== undefined) { images.add(new URL(src, url).href); } }
   for (const match of html.matchAll(/<img[^>]+(?:data-src|src)=["']([^"']+\.(?:jpe?g|png|webp)(?:\?[^"']*)?)["']/giu)) { const src = match[1]; if (src !== undefined && images.size < 24) { images.add(new URL(src, url).href); } }
   const text = html.replaceAll(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<noscript[\s\S]*?<\/noscript>/giu, ' ').replaceAll(/<[^>]+>/gu, ' ').replaceAll('&nbsp;', ' ').replaceAll('&amp;', '&').replaceAll(/\s+/gu, ' ').trim().slice(0, 18_000);
-  return { url: url.href, text, images: [...images] };
+  return { url: url.href, text, images: [...images].filter((src) => publicSourceUrl(src) !== null) };
 }

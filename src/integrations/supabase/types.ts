@@ -346,6 +346,7 @@ export type Database = {
       }
       product_images: {
         Row: {
+          active: boolean
           created_at: string
           created_by: string | null
           height: number | null
@@ -361,6 +362,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          active?: boolean
           created_at?: string
           created_by?: string | null
           height?: number | null
@@ -375,6 +377,7 @@ export type Database = {
           width?: number | null
         }
         Update: {
+          active?: boolean
           created_at?: string
           created_by?: string | null
           height?: number | null
@@ -1093,6 +1096,13 @@ export type Database = {
       }
       product_image_url: { Args: { _id: string }; Returns: string }
       publish_master_product: { Args: { _product: string }; Returns: string }
+      published_image_paths: {
+        Args: { _image: string }
+        Returns: {
+          storage_path: string
+          thumb_path: string
+        }[]
+      }
       reorder_product_images: {
         Args: { _ids: string[]; _product: string }
         Returns: undefined

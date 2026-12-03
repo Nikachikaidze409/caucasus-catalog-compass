@@ -7,7 +7,7 @@ import { PageHeader, Panel, buttonClass, inputClass } from '@/components/admin/a
 import { fieldLabels, headerSignature, importFieldSchema, importFields, mappingSchema, normalizeRow, parseWorkbook, suggestMapping } from '@/lib/import-parser';
 import type { ColumnMapping, ParsedSheet } from '@/lib/import-parser';
 
-export const Route = createFileRoute('/admin/imports/')({ component: NewImport });
+export const Route = createFileRoute('/admin/imports/')({ head: () => ({ meta: [{ title: 'CET — Supplier imports' }, { name: 'description', content: 'Upload and review CET supplier spreadsheets safely.' }, { property: 'og:title', content: 'CET — Supplier imports' }, { property: 'og:description', content: 'Upload and review CET supplier spreadsheets safely.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' }, { name: 'robots', content: 'noindex' }] }), component: NewImport });
 
 async function sha256(buffer: ArrayBuffer): Promise<string> { const digest = await crypto.subtle.digest('SHA-256', buffer); return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join(''); }
 
@@ -54,8 +54,7 @@ function NewImport(): React.ReactNode {
     await chunks.reduce<Promise<void>>(async (previous, chunk, index) => {
       await previous;
       setProgress(t('Staging {n} rows', { n: `${num(Math.min(rows.length, (index + 1) * 500))} / ${num(rows.length)}` }));
-      let result = await supabase.from('supplier_import_rows').insert(chunk);
-      if (result.error !== null) { result = await supabase.from('supplier_import_rows').insert(chunk); }
+      const result = await supabase.from('supplier_import_rows').insert(chunk);
       if (result.error !== null) { throw new Error(t('The upload was interrupted. Upload the same file again to resume.')); }
     }, Promise.resolve());
     setProgress(t('Comparing with existing supplier and CET products'));
