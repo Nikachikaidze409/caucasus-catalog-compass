@@ -31,11 +31,14 @@ function History(): React.ReactNode {
   const { t, tx, locale, status, num, dateTime, summary, errorMessage } = useAdminI18n();
   const jobs = useQuery({ queryKey: ['admin', 'jobs'], queryFn: async () => { const { data, error } = await supabase.from('supplier_import_jobs').select('*, suppliers(legal_name)').order('created_at', { ascending: false }).limit(200); if (error !== null) { throw new Error(error.message); } return data; } });
   const rollback = useMutation({ mutationFn: async (job: string) => { const { data, error } = await supabase.rpc('rollback_supplier_import', { _job: job }); if (error !== null) { throw new Error(error.message); } return data; }, onSuccess: async () => { await client.invalidateQueries({ queryKey: ['admin'] }); } });
+  const remove = useMutation({ mutationFn: async (job: string) => { const { error } = await supabase.rpc('delete_supplier_import', { _job: job }); if (error !== null) { throw new Error(error.message); } }, onSuccess: async () => { await client.invalidateQueries({ queryKey: ['admin'] }); } });
   return (
     <>
       <PageHeader title={t('Import history')} description={t('Permanent audit of every supplier file, with downloadable results.')} />
       {rollback.isError ? <p className="mb-3 text-sm text-red-700">{errorMessage(rollback.error)}</p> : null}
       {rollback.isSuccess ? <p className="mb-3 text-sm text-emerald-700">{t('Rollback finished: {details}. Records changed by later imports were left untouched.', { details: summary(rollback.data) })}</p> : null}
+      {remove.isError ? <p className="mb-3 text-sm text-red-700">{errorMessage(remove.error)}</p> : null}
+      {remove.isSuccess ? <p className="mb-3 text-sm text-emerald-700">{t('Import deleted.')}</p> : null}
       <Panel className="overflow-x-auto p-0">
         <table className="w-full min-w-[980px] text-sm">
           <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500"><tr><th className="p-3">{t('Date')}</th><th className="p-3">{t('Supplier / file')}</th><th className="p-3">{t('Sheets')}</th><th className="p-3">{t('Rows')}</th><th className="p-3">{t('Comparison')}</th><th className="p-3">{t('Status')}</th><th /></tr></thead>
@@ -47,7 +50,7 @@ function History(): React.ReactNode {
                 <td className="p-3">{num(job.sheets_count)}</td><td className="p-3">{num(job.total_rows)}</td>
                 <td className="max-w-[300px] p-3 text-xs text-slate-600">{summary(job.summary)}</td>
                 <td className="p-3">{status(job.status)}</td>
-                <td className="flex gap-2 p-3"><button type="button" className={ghostButtonClass} aria-label={t('Download results as CSV')} title={t('Download results as CSV')} onClick={() => { void exportJob(job.id, job.filename, locale, status, tx); }}>CSV</button>{job.status === 'committed' ? <button type="button" className={ghostButtonClass} disabled={rollback.isPending} onClick={() => { if (window.confirm(t('Roll back this import where it is safe to do so?'))) { rollback.mutate(job.id); } }}>{t('Roll back')}</button> : null}</td>
+                <td className="flex gap-2 p-3"><button type="button" className={ghostButtonClass} aria-label={t('Download results as CSV')} title={t('Download results as CSV')} onClick={() => { void exportJob(job.id, job.filename, locale, status, tx); }}>CSV</button>{job.status === 'committed' ? <button type="button" className={ghostButtonClass} disabled={rollback.isPending} onClick={() => { if (window.confirm(t('Roll back this import where it is safe to do so?'))) { rollback.mutate(job.id); } }}>{t('Roll back')}</button> : null}{job.status === 'review' || job.status === 'staging' ? <button type="button" className={`${ghostButtonClass} text-red-700`} disabled={remove.isPending} onClick={() => { if (window.confirm(t('Delete this import that is still in review? Its staged rows will be removed; supplier records are not changed.'))) { remove.mutate(job.id); } }}>{t('Delete')}</button> : null}</td>
               </tr>
             ))}
             {jobs.data?.length === 0 ? <tr><td colSpan={7} className="p-6 text-center text-slate-500">{t('No imports yet.')}</td></tr> : null}

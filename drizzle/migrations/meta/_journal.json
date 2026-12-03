@@ -204,6 +204,20 @@
       "when": 1796311296323,
       "tag": "0028_commerce_optional_argument_defaults",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1796313017987,
+      "tag": "0029_delete_review_import",
+      "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1796313032301,
+      "tag": "0030_fix_delete_review_import",
+      "breakpoints": true
     }
   ]
 }

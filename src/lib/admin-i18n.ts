@@ -280,6 +280,12 @@ const ka = {
   "Roll back this import where it is safe to do so?":
     "გაუქმდეს ამ იმპორტის ცვლილებები იქ, სადაც ეს უსაფრთხოა?",
   "No imports yet.": "იმპორტები ჯერ არ არის.",
+  "Delete this import that is still in review? Its staged rows will be removed; supplier records are not changed.":
+    "წაიშალოს განხილვის პროცესში მყოფი ეს იმპორტი? მისი დროებითი სტრიქონები წაიშლება; მომწოდებლის მონაცემები არ შეიცვლება.",
+  "Import deleted.": "იმპორტი წაიშალა.",
+  "Only imports that are still in review can be deleted": "წაშლა შესაძლებელია მხოლოდ განხილვის პროცესში მყოფი იმპორტის",
+  "This import is still uploading; try again later": "იმპორტი ჯერ კიდევ იტვირთება; სცადეთ მოგვიანებით",
+  "Import not found": "იმპორტი ვერ მოიძებნა",
   "Download results as CSV": "შედეგების CSV ფაილად ჩამოტვირთვა",
   Worksheet: "ფურცელი",
   Row: "სტრიქონი",

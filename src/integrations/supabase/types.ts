@@ -1996,6 +1996,7 @@ export type Database = {
         Args: { _approve: boolean; _ids: string[] }
         Returns: Json
       }
+      delete_supplier_import: { Args: { _job: string }; Returns: undefined }
       fail_ai_job_item: {
         Args: { _error: string; _item: string; _worker: string }
         Returns: Json
