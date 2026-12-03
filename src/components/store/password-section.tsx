@@ -68,8 +68,14 @@ export function PasswordSection({ locale }: { locale: Locale }): ReactElement {
     if (error === null) {
       form.reset();
       setMessage(text.done);
+    } else if (error.code === "weak_password") {
+      setMessage(text.weak);
+    } else if (error.code === "same_password") {
+      setMessage(text.same);
+    } else if (error.code === "current_password_mismatch" || error.code === "invalid_credentials") {
+      setMessage(text.wrongCurrent);
     } else {
-      setMessage(text.failed);
+      setMessage(`${text.failed} (${error.message})`);
     }
   }
   return (
