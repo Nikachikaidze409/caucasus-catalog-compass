@@ -64,6 +64,13 @@
       "when": 1796295263719,
       "tag": "0008_scalable_catalog_search",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796297583817,
+      "tag": "0009_admin_preferences",
+      "breakpoints": true
     }
   ]
 }

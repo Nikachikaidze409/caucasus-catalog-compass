@@ -116,7 +116,7 @@ function parseSheet(name: string, sheet: Readonly<WorkSheet>): ParsedSheet | nul
 }
 
 export function parseWorkbook(data: Readonly<ArrayBuffer> | Readonly<Uint8Array>): Array<ParsedSheet> {
-  const workbook = read(data, { type: 'array', cellDates: false });
+  const workbook = read(data, { type: 'array', cellDates: false, codepage: 65_001 });
   const sheets: Array<ParsedSheet> = [];
   for (const name of workbook.SheetNames) {
     const sheet = workbook.Sheets[name];

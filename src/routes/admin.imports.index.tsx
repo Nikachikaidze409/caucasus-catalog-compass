@@ -2,7 +2,8 @@ import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
-import { PageHeader, Panel, buttonClass, errorText, inputClass } from '@/components/admin/admin-shell';
+import { useAdminI18n } from '@/components/admin/admin-i18n';
+import { PageHeader, Panel, buttonClass, inputClass } from '@/components/admin/admin-shell';
 import { fieldLabels, headerSignature, importFieldSchema, importFields, mappingSchema, normalizeRow, parseWorkbook, suggestMapping } from '@/lib/import-parser';
 import type { ColumnMapping, ParsedSheet } from '@/lib/import-parser';
 
@@ -12,6 +13,8 @@ async function sha256(buffer: ArrayBuffer): Promise<string> { const digest = awa
 
 function NewImport(): React.ReactNode {
   const navigate = useNavigate();
+  const { t, tx, num, errorMessage } = useAdminI18n();
+  const [readError, setReadError] = useState('');
   const [supplierId, setSupplierId] = useState('');
   const [file, setFile] = useState<{ name: string; buffer: ArrayBuffer } | null>(null);
   const [sheets, setSheets] = useState<Array<ParsedSheet>>([]);
@@ -25,18 +28,19 @@ function NewImport(): React.ReactNode {
 
   async function loadFile(selected: File): Promise<void> {
     const buffer = await selected.arrayBuffer();
-    const parsed = parseWorkbook(buffer);
+    let parsed: Array<ParsedSheet>;
+    try { parsed = parseWorkbook(buffer); setReadError(''); } catch { setReadError(t('Could not read this file. Check that it is a valid XLSX, XLS or CSV file.')); return; }
     setFile({ name: selected.name, buffer });
     setSheets(parsed);
     setIncluded(Object.fromEntries(parsed.map((sheet) => [sheet.name, true])));
     const allHeaders = [...new Set(parsed.flatMap((sheet) => sheet.headers))];
     let next = suggestMapping(allHeaders);
-    let note = 'Suggested from column names — review every mapping.';
+    let note = t('Suggested from column names — review every mapping.');
     if (supplierId !== '') {
       const { data } = await supabase.from('supplier_import_templates').select('version,mapping,header_signature').eq('supplier_id', supplierId).order('version', { ascending: false }).limit(1).maybeSingle();
       if (data !== null) {
         const saved = mappingSchema.safeParse(data.mapping);
-        if (saved.success) { next = { ...next, ...Object.fromEntries(Object.entries(saved.data).filter(([header]) => allHeaders.includes(header))) }; note = data.header_signature === headerSignature(allHeaders) ? `Previously approved template v${data.version} applied — file structure is unchanged.` : `Template v${data.version} applied where columns match. The file structure changed; check the mapping.`; }
+        if (saved.success) { next = { ...next, ...Object.fromEntries(Object.entries(saved.data).filter(([header]) => allHeaders.includes(header))) }; note = data.header_signature === headerSignature(allHeaders) ? t('Previously approved template v{v} applied — file structure is unchanged.', { v: data.version }) : t('Template v{v} applied where columns match. The file structure changed; check the mapping.', { v: data.version }); }
       }
     }
     setMapping(next);
@@ -45,9 +49,9 @@ function NewImport(): React.ReactNode {
 
   const stage = useMutation({
     mutationFn: async () => {
-      if (file === null || supplier === undefined) { throw new Error('Choose a supplier and a file'); }
+      if (file === null || supplier === undefined) { throw new Error(t('Choose a supplier and a file')); }
       const fields = Object.values(mapping);
-      if (!fields.includes('brand') || !fields.includes('model') || !fields.includes('purchase_price')) { throw new Error('Map at least Brand, Model and Purchase price'); }
+      if (!fields.includes('brand') || !fields.includes('model') || !fields.includes('purchase_price')) { throw new Error(t('Map at least Brand, Model and Purchase price')); }
       const key = `${supplier.id}:${await sha256(file.buffer)}`;
       const existing = await supabase.from('supplier_import_jobs').select('id').eq('idempotency_key', key).maybeSingle();
       if (existing.data !== null) { return existing.data.id; }
@@ -64,12 +68,12 @@ function NewImport(): React.ReactNode {
       const job = await supabase.from('supplier_import_jobs').insert({ supplier_id: supplier.id, template_id: templateId, filename: file.name, idempotency_key: key, sheets_count: active.length, total_rows: total }).select('id').single();
       if (job.error !== null) { throw new Error(job.error.message); }
       const rows = active.flatMap((sheet) => sheet.rows.map((row) => { const normalized = normalizeRow(row, mapping, supplier.default_currency); return { job_id: job.data.id, sheet: sheet.name, row_number: row.row, raw: row.cells, hyperlinks: row.links, incoming: normalized.incoming, proposed: normalized.incoming, errors: normalized.errors, match_key: normalized.key }; }));
-      setProgress(`Staging ${rows.length} rows`);
+      setProgress(t('Staging {n} rows', { n: num(rows.length) }));
       const chunks = Array.from({ length: Math.ceil(rows.length / 500) }, (_, index) => rows.slice(index * 500, index * 500 + 500));
       const inserted = await Promise.all(chunks.map(async (chunk) => { const result = await supabase.from('supplier_import_rows').insert(chunk); return result; }));
       const failed = inserted.find((result) => result.error !== null);
       if (failed !== undefined && failed.error !== null) { throw new Error(failed.error.message); }
-      setProgress('Comparing with existing supplier and CET products');
+      setProgress(t('Comparing with existing supplier and CET products'));
       const classified = await supabase.rpc('classify_import_job', { _job: job.data.id });
       if (classified.error !== null) { throw new Error(classified.error.message); }
       return job.data.id;
@@ -79,36 +83,37 @@ function NewImport(): React.ReactNode {
 
   return (
     <>
-      <PageHeader title="New product import" description="Upload a supplier file. Nothing reaches the storefront until you approve it in the review workspace." />
+      <PageHeader title={t('New product import')} description={t('Upload a supplier file. Nothing reaches the storefront until you approve it in the review workspace.')} />
       <Panel className="mb-4">
         <div className="grid gap-3 sm:grid-cols-2">
-          <label className="grid gap-1 text-xs font-medium text-slate-600">Supplier<select className={inputClass} value={supplierId} onChange={(event) => { setSupplierId(event.target.value); setSheets([]); setFile(null); }}><option value="">Choose supplier…</option>{suppliers.data?.flatMap((row) => (row.active ? [<option key={row.id} value={row.id}>{row.legal_name}</option>] : []))}</select></label>
-          <label className="grid gap-1 text-xs font-medium text-slate-600">File (XLSX, XLS or CSV)<input type="file" accept=".xlsx,.xls,.csv" disabled={supplierId === ''} className="text-sm" onChange={(event) => { const selected = event.target.files?.[0]; if (selected !== undefined) { void loadFile(selected); } }} /></label>
+          <label className="grid gap-1 text-xs font-medium text-slate-600">{t('Supplier')}<select className={inputClass} value={supplierId} onChange={(event) => { setSupplierId(event.target.value); setSheets([]); setFile(null); }}><option value="">{t('Choose supplier…')}</option>{suppliers.data?.flatMap((row) => (row.active ? [<option key={row.id} value={row.id}>{row.legal_name}</option>] : []))}</select></label>
+          <label className="grid gap-1 text-xs font-medium text-slate-600">{t('File (XLSX, XLS or CSV)')}<input type="file" accept=".xlsx,.xls,.csv" disabled={supplierId === ''} className="text-sm" onChange={(event) => { const selected = event.target.files?.[0]; if (selected !== undefined) { void loadFile(selected); } }} /></label>
         </div>
-        <p className="mt-3 text-xs text-slate-500">Secret key / API import: coming soon. It will be enabled once the supplier provides its API documentation and will use this same review pipeline.</p>
+        <p className="mt-3 text-xs text-slate-500">{t('Secret key / API import: coming soon. It will be enabled once the supplier provides its API documentation and will use this same review pipeline.')}</p>
+        {readError === '' ? null : <p className="mt-2 text-sm text-red-700">{readError}</p>}
       </Panel>
       {sheets.length === 0 ? null : (
         <>
           <Panel className="mb-4">
-            <h2 className="mb-3 font-semibold">Worksheets detected: {sheets.length}</h2>
+            <h2 className="mb-3 font-semibold">{t('Worksheets detected: {n}', { n: sheets.length })}</h2>
             <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
-              {sheets.map((sheet) => { const links = sheet.rows.reduce((sum, row) => sum + Object.keys(row.links).length, 0); return <label key={sheet.name} className="flex items-start gap-2 rounded-md border border-slate-200 p-3 text-sm"><input type="checkbox" checked={included[sheet.name] === true} onChange={(event) => { setIncluded({ ...included, [sheet.name]: event.target.checked }); }} /><span className="min-w-0"><span className="block truncate font-medium">{sheet.name}</span><span className="text-xs text-slate-500">{sheet.rows.length} rows · header on row {sheet.headerRow} · {links} embedded links</span></span></label>; })}
+              {sheets.map((sheet) => { const links = sheet.rows.reduce((sum, row) => sum + Object.keys(row.links).length, 0); return <label key={sheet.name} className="flex items-start gap-2 rounded-md border border-slate-200 p-3 text-sm"><input type="checkbox" checked={included[sheet.name] === true} onChange={(event) => { setIncluded({ ...included, [sheet.name]: event.target.checked }); }} /><span className="min-w-0"><span className="block truncate font-medium">{sheet.name}</span><span className="text-xs text-slate-500">{t('{rows} rows · header on row {header} · {links} embedded links', { rows: num(sheet.rows.length), header: sheet.headerRow, links: num(links) })}</span></span></label>; })}
             </div>
           </Panel>
           <Panel className="mb-4">
-            <h2 className="font-semibold">Column mapping</h2>
-            <p className="mb-3 text-xs text-slate-500">{templateNote} The mapping is saved as a versioned template for this supplier.</p>
+            <h2 className="font-semibold">{t('Column mapping')}</h2>
+            <p className="mb-3 text-xs text-slate-500">{templateNote} {t('The mapping is saved as a versioned template for this supplier.')}</p>
             <div className="grid gap-2">
               {headers.map((header) => { const sample = sheets.flatMap((sheet) => sheet.rows.slice(0, 3).map((row) => row.cells[header] ?? '')).find((value) => value !== '') ?? '—'; return (
                 <div key={header} className="grid grid-cols-1 items-center gap-2 border-b border-slate-100 pb-2 sm:grid-cols-[220px_240px_minmax(0,1fr)]">
                   <span className="truncate text-sm font-medium">{header}</span>
-                  <select className={inputClass} value={mapping[header] ?? 'ignore'} onChange={(event) => { setMapping({ ...mapping, [header]: importFieldSchema.parse(event.target.value) }); }}>{importFields.map((field) => <option key={field} value={field}>{fieldLabels[field]}</option>)}</select>
-                  <span className="truncate text-xs text-slate-500">e.g. {sample}</span>
+                  <select aria-label={header} className={inputClass} value={mapping[header] ?? 'ignore'} onChange={(event) => { setMapping({ ...mapping, [header]: importFieldSchema.parse(event.target.value) }); }}>{importFields.map((field) => <option key={field} value={field}>{tx(fieldLabels[field])}</option>)}</select>
+                  <span className="truncate text-xs text-slate-500">{t('e.g. {sample}', { sample })}</span>
                 </div>
               ); })}
             </div>
-            {stage.isError ? <p className="mt-3 text-sm text-red-700">{errorText(stage.error)}</p> : null}
-            <div className="mt-4 flex items-center gap-3"><button type="button" className={buttonClass} disabled={stage.isPending} onClick={() => { stage.mutate(); }}>Compare and open review</button><span className="text-xs text-slate-500">{stage.isPending ? progress : ''}</span></div>
+            {stage.isError ? <p className="mt-3 text-sm text-red-700">{errorMessage(stage.error)}</p> : null}
+            <div className="mt-4 flex items-center gap-3"><button type="button" className={buttonClass} disabled={stage.isPending} onClick={() => { stage.mutate(); }}>{t('Compare and open review')}</button><span className="text-xs text-slate-500">{stage.isPending ? progress : ''}</span></div>
           </Panel>
         </>
       )}
